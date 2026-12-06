@@ -38,7 +38,7 @@ runRelease({
       fs.cpSync(path.join(payload, entry), path.join(delivery, entry), { recursive: true });
     }
     const stagedExe = path.join(stage, `${projectId}.exe`);
-    fs.copyFileSync(gameExe, stagedExe);
+    fs.renameSync(gameExe, stagedExe);
     return [stagedExe];
   },
 }).catch((error) => { console.error(error.message); process.exitCode = 1; });

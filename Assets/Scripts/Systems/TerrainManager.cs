@@ -38,6 +38,7 @@ public class TerrainManager : MonoBehaviour {
     }
 
     public void BossDamageWall(float dmg) {
+        dmg = ProtectedDamage(dmg);
         _wallHp = Mathf.Max(0f, _wallHp - dmg);
         UpdateWallSprite();
         GameEvents.RaiseWallHpChanged(_wallHp, wallMaxHp);
@@ -45,13 +46,18 @@ public class TerrainManager : MonoBehaviour {
     }
 
     public void BossSmashBlock(TerrainBlock block, float dmg) {
-        for (int i = 0; i < 3; i++) {
+        EnsureStateSize();
+        dmg = ProtectedDamage(dmg);
+        for (int i = 0; i < _roadBlockAlive.Length; i++) {
             if (!_roadBlockAlive[i]) continue;
             if (roadBlockRenderers == null || i >= roadBlockRenderers.Length || roadBlockRenderers[i] == null) continue;
             if (Vector2.Distance(roadBlockRenderers[i].transform.position, block.position) < 0.5f) {
                 _roadBlockHp[i] = Mathf.Max(0f, _roadBlockHp[i] - dmg);
                 UpdateBlockSprite(i);
-                if (_roadBlockHp[i] <= 0f) _roadBlockAlive[i] = false;
+                if (_roadBlockHp[i] <= 0f) {
+                    _roadBlockAlive[i] = false;
+                    roadBlockRenderers[i].enabled = false;
+                }
                 return;
             }
         }
@@ -63,7 +69,7 @@ public class TerrainManager : MonoBehaviour {
             if (!_barricadeAlive[i]) continue;
             if (barricadeRenderers == null || i >= barricadeRenderers.Length || barricadeRenderers[i] == null) continue;
             if (Vector2.Distance(barricadeRenderers[i].transform.position, targetPos) < 0.5f) {
-                _barricadeHp[i] = Mathf.Max(0f, _barricadeHp[i] - dmg);
+                _barricadeHp[i] = Mathf.Max(0f, _barricadeHp[i] - ProtectedDamage(dmg));
                 UpdateBarricadeSprite(i);
                 if (_barricadeHp[i] <= 0f) {
                     _barricadeAlive[i] = false;
@@ -72,7 +78,76 @@ public class TerrainManager : MonoBehaviour {
                 return;
             }
         }
+        for (int i = 0; i < _roadBlockAlive.Length; i++) {
+            if (!_roadBlockAlive[i] || roadBlockRenderers[i] == null) continue;
+            if (Vector2.Distance(roadBlockRenderers[i].transform.position, targetPos) < .5f) {
+                BossSmashBlock(new TerrainBlock { position = targetPos }, dmg);
+                return;
+            }
+        }
         BossDamageWall(dmg);
+    }
+
+    // Sweep the ground path, not the animated sprite centre. Select the first
+    // living footprint regardless of scene-array order or this frame's speed.
+    public TerrainBlock? GetBlockingStructure(Vector2 from, Vector2 to, out Vector2 contact) {
+        EnsureStateSize();
+        contact = to;
+        Vector2 delta = to - from;
+        float length = delta.magnitude;
+        if (length < .0001f) return null;
+        Vector2 direction = delta / length;
+        float nearest = length + 1f;
+        TerrainBlock? result = null;
+        ScanStructures(barricadeRenderers, _barricadeAlive, false, from, direction, length, ref nearest, ref result);
+        ScanStructures(roadBlockRenderers, _roadBlockAlive, true, from, direction, length, ref nearest, ref result);
+        if (result.HasValue) contact = from + direction * Mathf.Max(0f, nearest - .025f);
+        return result;
+    }
+
+    private static void ScanStructures(SpriteRenderer[] renderers, bool[] alive, bool road,
+        Vector2 from, Vector2 direction, float length, ref float nearest, ref TerrainBlock? result) {
+        if (renderers == null) return;
+        for (int i = 0; i < renderers.Length; i++) {
+            var sr = renderers[i];
+            if (!alive[i] || sr == null || !sr.enabled || !sr.gameObject.activeInHierarchy) continue;
+            Vector2 centre = sr.transform.position;
+            float radius = Mathf.Max(.25f, sr.bounds.extents.x) + .15f;
+            Vector2 offset = from - centre;
+            float projection = Vector2.Dot(offset, direction);
+            float c = offset.sqrMagnitude - radius * radius;
+            // Allow an already embedded object to leave, never move deeper.
+            if (projection >= 0f) continue;
+            float discriminant = projection * projection - c;
+            if (discriminant < 0f) continue;
+            float distance = Mathf.Max(0f, -projection - Mathf.Sqrt(discriminant));
+            if (distance > length || distance >= nearest) continue;
+            nearest = distance;
+            result = new TerrainBlock { position = centre, alive = true, renderer = sr,
+                isBarricade = !road, isRoadBlock = road };
+        }
+    }
+
+    private static float ProtectedDamage(float amount) {
+        if (float.IsNaN(amount) || float.IsInfinity(amount)) return 0f;
+        return Mathf.Max(0f, amount) * (BattleTactics.Instance != null && BattleTactics.Instance.StructureProtected ? .5f : 1f);
+    }
+
+    public bool HasLivingCoverForSlot(int slotIndex) {
+        EnsureStateSize();
+        if (slotIndex < 0) return false;
+        int lane = slotIndex % 3;
+        return lane < _barricadeAlive.Length && _barricadeAlive[lane] && _barricadeHp[lane] > 0f
+            && barricadeRenderers != null && lane < barricadeRenderers.Length && barricadeRenderers[lane] != null;
+    }
+
+    public bool RepairLivingCoverForSlot(int slotIndex, float fraction) {
+        if (float.IsNaN(fraction) || float.IsInfinity(fraction) || fraction <= 0f || !HasLivingCoverForSlot(slotIndex)) return false;
+        int lane = slotIndex % 3;
+        float before = _barricadeHp[lane];
+        _barricadeHp[lane] = Mathf.Min(barricadeMaxHp, before + barricadeMaxHp * Mathf.Clamp01(fraction));
+        UpdateBarricadeSprite(lane);
+        return _barricadeHp[lane] > before;
     }
 
     public Vector2? GetAliveBarricade() {

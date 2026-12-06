@@ -55,6 +55,7 @@ public class InputManager : MonoBehaviour {
     public void BindSquad(SquadMemberController[] members, AimController[] aims) {
         squadMembers = members;
         aimControllers = aims;
+        if (members != null && members.Length > 0) SelectMember(members[0]);
     }
 
     private bool NeedsSquadHeal() {
@@ -85,6 +86,7 @@ public class InputManager : MonoBehaviour {
     }
 
     void Update() {
+        if(Time.timeScale<=0)return;
 #if ENABLE_INPUT_SYSTEM
         Vector2 screenPos = _pointerPosition.ReadValue<Vector2>();
         bool pressed      = _primaryPress.IsPressed();
@@ -92,12 +94,14 @@ public class InputManager : MonoBehaviour {
         Vector2 screenPos = Input.mousePosition;
         bool pressed      = Input.GetMouseButton(0);
 #endif
+        if(Application.isBatchMode && ReleaseQa.Active && ReleaseQa.HasPointer){screenPos=ReleaseQa.PointerScreen;pressed=ReleaseQa.PointerDown;}
         Vector2 worldPos = gameCamera != null
             ? (Vector2)gameCamera.ScreenToWorldPoint(new Vector3(screenPos.x, screenPos.y, -gameCamera.transform.position.z))
             : screenPos;
 
         // ── Press start ───────────────────────────────────────────────────────
         if (pressed && !_isDragging) {
+            if (UnityEngine.EventSystems.EventSystem.current != null && (Application.isBatchMode && ReleaseQa.Active && ReleaseQa.HasPointer ? ReleaseQa.PointerOverUi : UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject())) return;
             _isDragging          = true;
             _moved               = false;
             _pressWorldPos       = worldPos;
@@ -132,6 +136,7 @@ public class InputManager : MonoBehaviour {
                     var part = col.GetComponent<BossPartController>();
                     if (part != null && part.IsActive && !part.IsDestroyed) {
                         aimControllers[_selectedMember].SetUserTargetPart(part);
+                        GameEvents.RaiseUserPartAssigned(squadMembers[_selectedMember].Id,part.PartId);
                         hitTarget = true;
                         break;
                     }
@@ -164,6 +169,12 @@ public class InputManager : MonoBehaviour {
         }
     }
 
+    public void SelectMember(SquadMemberController member) {
+        if (member == null || !member.IsAlive || squadMembers == null) return;
+        int index = System.Array.IndexOf(squadMembers, member);
+        if (index >= 0) SetSelection(index);
+    }
+
     private void SetSelection(int next) {
         // Deselect previous
         if (_selectedMember >= 0 && _selectedMember < squadMembers.Length
@@ -180,11 +191,16 @@ public class InputManager : MonoBehaviour {
 
     private int GetSquadMemberAt(Vector2 worldPos) {
         int   best = -1;
-        float bestDist = 0.55f;  // radius threshold
+        float bestDist = float.MaxValue;
         for (int i = 0; i < squadMembers.Length; i++) {
-            if (squadMembers[i] == null) continue;
+            if (squadMembers[i] == null || !squadMembers[i].IsAlive) continue;
             float d = Vector2.Distance(worldPos, squadMembers[i].transform.position);
-            if (d < bestDist) { bestDist = d; best = i; }
+            var renderer = squadMembers[i].GetComponent<SpriteRenderer>();
+            bool inside = renderer != null && renderer.sprite != null
+                ? worldPos.x >= renderer.bounds.min.x && worldPos.x <= renderer.bounds.max.x
+                    && worldPos.y >= renderer.bounds.min.y && worldPos.y <= renderer.bounds.max.y
+                : d <= .55f;
+            if (inside && d < bestDist) { bestDist = d; best = i; }
         }
         return best;
     }
@@ -195,9 +211,9 @@ public class InputManager : MonoBehaviour {
         int   best = -1;
         float bestDist = 0.45f;  // click radius around crosshair ring
         for (int i = 0; i < aimControllers.Length; i++) {
-            if (aimControllers[i] == null) continue;
-            if (squadMembers != null && i < squadMembers.Length
-                && (squadMembers[i] == null || !squadMembers[i].IsAlive)) continue;
+            if (aimControllers[i] == null || !aimControllers[i].HasTarget) continue;
+            if (squadMembers == null || i >= squadMembers.Length || squadMembers[i] == null
+                || !squadMembers[i].IsAlive || !squadMembers[i].IsSelected) continue;
             float d = Vector2.Distance(worldPos, aimControllers[i].AimPosition);
             if (d < bestDist) { bestDist = d; best = i; }
         }
@@ -220,3 +236,5 @@ public class InputManager : MonoBehaviour {
         return best;
     }
 }
+
+

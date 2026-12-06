@@ -28,6 +28,6 @@ public class BombButtonUI : MonoBehaviour {
 
     private void OnBombPressed() {
         if (_boss != null && _bombing != null && _boss.IsAlive)
-            _bombing.Activate(_boss.transform.position);
+            _bombing.Activate(_boss.CombatAnchor);
     }
 }

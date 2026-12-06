@@ -4,12 +4,14 @@ using UnityEngine.UI;
 public class CombatAdvisorUI : MonoBehaviour {
     [SerializeField] private Text bodyText;
     [SerializeField] private Image accentImage;
+    [SerializeField] private bool compactInCombat;
     [SerializeField] private SquadMemberConfigSO[] squadConfigs;
 
     private string _bossTip = CombatAdvisorLogic.DefaultBossTip;
     private string _compositionPreview;
     private string _compositionLabels;
     private bool _hasCombatSignal;
+    private bool _headBroken;
     private int _reloadingCount;
     private int _downCount;
     private float _bossHpRatio = 1f;
@@ -22,6 +24,7 @@ public class CombatAdvisorUI : MonoBehaviour {
     private WaveSystem.PhaseParams _noticePhase;
     private bool _noticeUpcoming;
 
+    public string UrgentMessage => !string.IsNullOrEmpty(_alertText) && Time.time <= _alertUntil ? _alertText : "";
     private const float PressureNoticeSeconds = 5f;
 
     public void Bind(Text text, Image accent) {
@@ -91,6 +94,7 @@ public class CombatAdvisorUI : MonoBehaviour {
 
     private void HandleBossPartHudChanged(BossPartHudState[] states) {
         _hasCombatSignal = true;
+        _headBroken = states != null && System.Array.Exists(states, state => state.partId == "HEAD" && state.isDestroyed);
         _bossTip = CombatAdvisorLogic.GetBossPartTip(states);
         Refresh();
     }
@@ -114,12 +118,13 @@ public class CombatAdvisorUI : MonoBehaviour {
             _noticeText = CombatAdvisorLogic.GetWavePressureAdvice(_noticePhase, squadConfigs, _noticeUpcoming, _downMemberIds);
         }
         _downCount++;
-        ShowAlert($"{memberId.ToUpperInvariant()} down - protect the wall!", 3.0f, new Color(1.0f, 0.25f, 0.18f));
+        ShowAlert($"{memberId.ToUpperInvariant()} 전투불능 · 방벽을 지키세요!", 3.0f, new Color(1.0f, 0.25f, 0.18f));
     }
 
     private void HandleBossEnraged() {
         _hasCombatSignal = true;
-        ShowAlert("Boss enraged - expect shockwaves!", 3.0f, new Color(1.0f, 0.22f, 0.10f));
+        ShowAlert(_headBroken ? "보스 격노 · 충격파는 차단된 상태" : "보스 격노 · 충격파에 대비하세요!",
+            3.0f, new Color(1.0f, 0.22f, 0.10f));
     }
 
     private void HandleGameEnded(bool isWin) {
@@ -167,6 +172,7 @@ public class CombatAdvisorUI : MonoBehaviour {
     }
 
     private string WithCompositionLabels(string advice) {
+        if (compactInCombat && _hasCombatSignal) return advice;
         return string.IsNullOrEmpty(_compositionLabels) ? advice : $"{_compositionLabels}\n{advice}";
     }
 }

@@ -20,6 +20,11 @@ public class MinionController : MonoBehaviour {
     private HitFlash  _hitFlash;
     private Color     _bodyColor;
     private int       _preferredBarricadeIndex = -1;
+    private float _footOffset;
+    private float _renderFootHeight;
+    private SpriteRenderer _renderer, _shadow;
+    private TerrainBlock? _structureTarget;
+    public Vector2 GroundPosition => (Vector2)transform.position - Vector2.up * _footOffset;
 
     void Start() {
         if (config == null) {
@@ -29,6 +34,8 @@ public class MinionController : MonoBehaviour {
         }
         _hp        = config.hp;
         _baseScale = transform.localScale;
+        // WaveSystem initially places the centre a full half-height above feet.
+        _footOffset = config.spriteHalfHeight;
         _terrain   = FindObjectOfType<TerrainManager>();
         _squad     = FindObjectsOfType<SquadMemberController>();
         _hitFlash  = GetComponent<HitFlash>();
@@ -40,7 +47,12 @@ public class MinionController : MonoBehaviour {
             ? mapConfig.GetNearestSpawnLaneIndex(lanePos)
             : -1;
         var sr     = GetComponent<SpriteRenderer>();
+        _renderer = sr;
+        _shadow = transform.Find("Shadow")?.GetComponent<SpriteRenderer>();
         _bodyColor = sr != null ? sr.color : Color.white;
+        _renderFootHeight = sr != null && sr.sprite != null
+            ? transform.position.y - sr.bounds.min.y : config.spriteHalfHeight;
+        UpdatePerspective();
     }
 
     void OnEnable()  => GameEvents.OnMemberDied += RefreshSquad;
@@ -48,59 +60,81 @@ public class MinionController : MonoBehaviour {
 
     private void RefreshSquad(string _) => _squad = FindObjectsOfType<SquadMemberController>();
 
-    void Update() {
-        if (!IsAlive) return;
+    void Update() => Tick(Time.deltaTime);
 
-        // Perspective scale: small when far (upper-right), full size near squad
-        float tx = Mathf.Clamp01(Mathf.InverseLerp(GameConfig.BOSS_START_X, GameConfig.DEFENSE_LINE, transform.position.x));
-        transform.localScale = _baseScale * Mathf.Lerp(0.30f, 1.0f, tx);
+    private void Tick(float dt) {
+        if (!IsAlive || dt <= 0f || float.IsNaN(dt) || float.IsInfinity(dt)) return;
+        UpdatePerspective();
+        ApplySeparation(dt);
 
-        // Separation: push away from nearby minions to reduce overlap
-        ApplySeparation();
-
+        float speed = config.speed * BattlefieldPerspective.SpeedAt(GroundPosition);
+        float attackRange = config.attackRange * BattlefieldPerspective.ScaleAt(GroundPosition);
         bool hasTarget = ResolveTarget(out Vector2 targetPos);
         if (!hasTarget) {
-            // No terrain or squad target — continue along the diagonal path (upper-right → lower-left)
-            Vector2 diagDir = mapConfig != null
-                ? mapConfig.DiagonalDirection()
-                : new Vector2(-1f, -0.378f).normalized;
-            transform.position += (Vector3)(diagDir * config.speed * Time.deltaTime);
-            return;
-        }
-
-        float dist = Vector2.Distance(transform.position, targetPos);
-        if (dist <= config.attackRange) {
-            _attackTimer -= Time.deltaTime;
-            if (_attackTimer <= 0f) {
-                _attackTimer = config.attackInterval;
-                AttackResolved();
-            }
+            Vector2 direction = mapConfig != null ? mapConfig.DiagonalDirection()
+                : new Vector2(-1f, -.378f).normalized;
+            MoveGround(GroundPosition + direction * speed * dt);
         } else {
-            Vector2 dir = ((Vector3)targetPos - transform.position).normalized;
-            transform.position += (Vector3)(dir * config.speed * Time.deltaTime);
+            float distance = Vector2.Distance(GroundPosition, targetPos);
+            if (distance <= attackRange + .001f) {
+                _attackTimer -= dt;
+                if (_attackTimer <= 0f) {
+                    _attackTimer = config.attackInterval;
+                    AttackResolved();
+                }
+            } else {
+                float step = Mathf.Min(speed * dt, distance - attackRange);
+                MoveGround(Vector2.MoveTowards(GroundPosition, targetPos, step));
+            }
         }
+        UpdatePerspective();
     }
 
-    private void ApplySeparation() {
-        int count = Physics2D.OverlapCircleNonAlloc(transform.position, SEP_RADIUS, _sepBuf);
+    private void UpdatePerspective() {
+        float perspective = BattlefieldPerspective.ScaleAt(GroundPosition);
+        Vector2 feet = GroundPosition;
+        transform.localScale = _baseScale * perspective;
+        int order = BattlefieldPerspective.OrderAt(feet);
+        if (_renderer != null) _renderer.sortingOrder = order;
+        if (_shadow != null) _shadow.sortingOrder = order - 1;
+        _footOffset = _renderFootHeight * perspective;
+        transform.position = new Vector3(feet.x, feet.y + _footOffset, transform.position.z);
+    }
+
+    private void MoveGround(Vector2 destination) {
+        if (_terrain != null && _terrain.GetBlockingStructure(GroundPosition, destination, out Vector2 contact).HasValue)
+            destination = contact;
+        Vector2 movement = destination - GroundPosition;
+        transform.position += (Vector3)movement;
+    }
+
+    private void ApplySeparation(float dt) {
+        float radius = SEP_RADIUS * BattlefieldPerspective.ScaleAt(GroundPosition);
+        int count = Physics2D.OverlapCircleNonAlloc(transform.position, radius, _sepBuf);
         Vector2 push = Vector2.zero;
         for (int i = 0; i < count; i++) {
             var col = _sepBuf[i];
             if (col == null || col.gameObject == gameObject) continue;
-            if (col.GetComponent<MinionController>() == null) continue;
-            Vector2 away = (Vector2)transform.position - (Vector2)col.transform.position;
-            float dist = away.magnitude;
-            if (dist < 0.001f) {
-                push += UnityEngine.Random.insideUnitCircle.normalized * SEP_STRENGTH;
-            } else {
-                push += away.normalized * (SEP_STRENGTH * (1f - dist / SEP_RADIUS));
-            }
+            var other = col.GetComponent<MinionController>();
+            if (other == null || !other.IsAlive) continue;
+            Vector2 away = GroundPosition - other.GroundPosition;
+            float distance = away.magnitude;
+            push += distance < .001f ? UnityEngine.Random.insideUnitCircle.normalized * SEP_STRENGTH
+                : away.normalized * SEP_STRENGTH * Mathf.Clamp01(1f - distance / radius);
         }
-        if (push != Vector2.zero)
-            transform.position += (Vector3)(push * Time.deltaTime);
+        if (push != Vector2.zero) MoveGround(GroundPosition + push * (dt * BattlefieldPerspective.SpeedAt(GroundPosition)));
     }
 
     private bool ResolveTarget(out Vector2 pos) {
+        _structureTarget = null;
+        bool found = ResolveDestination(out pos);
+        if (!found || _terrain == null) return found;
+        _structureTarget = _terrain.GetBlockingStructure(GroundPosition, pos, out Vector2 contact);
+        if (_structureTarget.HasValue) pos = contact;
+        return true;
+    }
+
+    private bool ResolveDestination(out Vector2 pos) {
         if (config.type == MinionType.Spitter) {
             float nearest = float.MaxValue;
             _spitterTarget = null;
@@ -124,12 +158,24 @@ public class MinionController : MonoBehaviour {
     }
 
     private void AttackResolved() {
-        if (config.type == MinionType.Spitter) {
+        if (_structureTarget.HasValue) {
+            _terrain?.MinionDamage(_structureTarget.Value.position, config.terrainDamage);
+        } else if (config.type == MinionType.Spitter) {
             if (_spitterTarget != null && _spitterTarget.IsAlive)
                 _spitterTarget.TakeDamage(config.damage);
         } else {
-            if (ResolveTarget(out Vector2 targetPos))
-                _terrain?.MinionDamage(targetPos, config.terrainDamage);
+            if (ResolveDestination(out Vector2 targetPos)) {
+                var wall = _terrain?.GetWallTarget();
+                if (wall.HasValue && Vector2.Distance(targetPos, wall.Value) < .01f)
+                    _terrain.BossDamageWall(config.terrainDamage);
+                else {
+                    foreach (var member in _squad)
+                        if (member != null && member.IsAlive && Vector2.Distance(targetPos, member.transform.position) < .01f) {
+                            member.TakeDamage(config.damage);
+                            break;
+                        }
+                }
+            }
         }
     }
 

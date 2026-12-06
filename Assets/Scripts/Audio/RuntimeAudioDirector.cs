@@ -15,7 +15,17 @@ public class RuntimeAudioDirector : MonoBehaviour
     public const string CueTransition = "transition";
     public const string CueResultSuccess = "result_success";
     public const string CueResultFailure = "result_failure";
-    private static readonly string[] ClipNames = { CueBgmLoop, CueUiClick, CueActionPrimary, CueDangerWarning, CueTransition, CueResultSuccess, CueResultFailure };
+    public const string CueGunshot = "sfx_gunshot";
+    public const string CueReload = "sfx_reload";
+    public const string CueExplosion = "sfx_explosion";
+    public const string CueBossAttack = "sfx_boss_attack";
+    public const string CueBossEnrage = "sfx_boss_enrage";
+    public const string CueVictory = "sfx_victory";
+    public const string CueDefeat = "sfx_defeat";
+    private static readonly string[] ClipNames = {
+        CueBgmLoop, CueUiClick, CueActionPrimary, CueDangerWarning, CueTransition, CueResultSuccess, CueResultFailure,
+        CueGunshot, CueReload, CueExplosion, CueBossAttack, CueBossEnrage, CueVictory, CueDefeat
+    };
     private static RuntimeAudioDirector _instance;
     private AudioSource _bgmSource;
     private AudioSource _sfxSource;
@@ -149,7 +159,10 @@ public class RuntimeAudioDirector : MonoBehaviour
         return PitchMin + (count % PitchSteps) * step;
     }
 
-    private static bool IsDuckingCue(string cueName) => cueName == CueDangerWarning || cueName == CueResultSuccess || cueName == CueResultFailure;
+    private static bool IsDuckingCue(string cueName) =>
+        cueName == CueDangerWarning || cueName == CueResultSuccess || cueName == CueResultFailure ||
+        cueName == CueExplosion || cueName == CueBossAttack || cueName == CueBossEnrage ||
+        cueName == CueVictory || cueName == CueDefeat;
 
     private void StartDuck()
     {

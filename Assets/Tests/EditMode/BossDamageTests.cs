@@ -24,6 +24,22 @@ public class BossDamageTests {
     }
 
     [Test]
+    public void BreakingHeadStopsEnragedShockwaves() {
+        var bossGo = MakeBoss();
+        try {
+            var boss = bossGo.GetComponent<BossController>();
+            Assert.IsFalse(boss.CanEmitShockwave);
+            boss.Enrage();
+            Assert.IsTrue(boss.CanEmitShockwave);
+            boss.TakeDamage("HEAD", 250f);
+            Assert.IsTrue(boss.IsEnraged);
+            Assert.IsFalse(boss.CanEmitShockwave);
+        } finally {
+            Object.DestroyImmediate(bossGo);
+        }
+    }
+
+    [Test]
     public void MeetsEnrageCondition_HeadDestroyedAtHalfHp_ReturnsTrue() {
         var bossGo = MakeBoss();
         try {

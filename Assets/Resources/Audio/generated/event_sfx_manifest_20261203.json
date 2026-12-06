@@ -1,0 +1,100 @@
+{
+  "project": "12_NIKKE / SquadVsMonster",
+  "generated_at": "2026-12-03",
+  "generator": "tools/generate_event_sfx.cjs",
+  "generation_method": "Original deterministic mathematical oscillators and seeded noise. No recordings, samples, external game audio, or third-party waveform data are used.",
+  "reference": {
+    "game": "GODDESS OF VICTORY: NIKKE",
+    "source": "https://nikke-en.com/",
+    "inspected_scope": "Official site identifies it as an RPG Shooter. This pack adopts only the event hierarchy of readable tactical shooter feedback.",
+    "excluded": "No original-game audio, music, voices, samples, waveforms, branding, or character material is copied or included."
+  },
+  "integration": "RuntimeAudioDirector loads each cue from Resources and AudioManager maps the existing GameEvents without editing the dirty Game.unity scene.",
+  "license": "CC0-1.0; see Assets/Resources/Audio/generated/LICENSE.txt",
+  "files": [
+    {
+      "file": "Assets/Resources/Audio/generated/sfx_gunshot.wav",
+      "cue": "sfx_gunshot",
+      "event": "OnFireBullet",
+      "role": "short weapon report, distinct from UI action",
+      "seconds": 0.16,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "bytes": 14156,
+      "sha256": "907d135597995b6bf6c9bb1655156e83a5c3ec6a34f5ad2d0e0319f13db03aa8"
+    },
+    {
+      "file": "Assets/Resources/Audio/generated/sfx_reload.wav",
+      "cue": "sfx_reload",
+      "event": "OnReloadComplete",
+      "role": "three-step mechanical reload closure",
+      "seconds": 0.36,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "bytes": 31796,
+      "sha256": "3c38ad68cf90218bdb351f3dfa52c89d4861dad223960d35274f2556dae00b6f"
+    },
+    {
+      "file": "Assets/Resources/Audio/generated/sfx_explosion.wav",
+      "cue": "sfx_explosion",
+      "event": "OnBombActivated",
+      "role": "low tactical strike with a short debris tail",
+      "seconds": 0.56,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "bytes": 49436,
+      "sha256": "ec31ba1719e5740677e83285cb12399f96c1cc5ffa2f84da7eabb5fc046abb40"
+    },
+    {
+      "file": "Assets/Resources/Audio/generated/sfx_boss_attack.wav",
+      "cue": "sfx_boss_attack",
+      "event": "OnBossAttack",
+      "role": "heavy hostile telegraph / impact",
+      "seconds": 0.48,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "bytes": 42380,
+      "sha256": "33778a5633870b4345b6eb5585a60ca07dc6a38eb4ee9cb00ec5481e9e460493"
+    },
+    {
+      "file": "Assets/Resources/Audio/generated/sfx_boss_enrage.wav",
+      "cue": "sfx_boss_enrage",
+      "event": "OnBossEnraged",
+      "role": "rising two-layer warning",
+      "seconds": 0.76,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "bytes": 67076,
+      "sha256": "b420e5a8e210185e815a57afcd99e44c51c73adfbad20d168332db716491f63b"
+    },
+    {
+      "file": "Assets/Resources/Audio/generated/sfx_victory.wav",
+      "cue": "sfx_victory",
+      "event": "OnGameEnded(true)",
+      "role": "compact upward confirmation",
+      "seconds": 0.82,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "bytes": 72368,
+      "sha256": "ca6055089021f613ea4a34d1cff626b3bd5e1c9016a9850e329c98266c883b43"
+    },
+    {
+      "file": "Assets/Resources/Audio/generated/sfx_defeat.wav",
+      "cue": "sfx_defeat",
+      "event": "OnGameEnded(false)",
+      "role": "compact downward failure marker",
+      "seconds": 0.72,
+      "sample_rate_hz": 44100,
+      "channels": 1,
+      "bit_depth": 16,
+      "bytes": 63548,
+      "sha256": "991639c83d34a8bf2a14152cd86b4d213de605ec7945312368a3f36e67740532"
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "tool": "built-in image_gen",
+  "date": "2026-11-06",
+  "scope": "16 city combat sheets; existing domestic identities retained; original foreign designs; equal cell native sprites; first target Daegu approved internally against supplied identity",
+  "layout": "Domestic ranged1, domestic melee4; foreign ranged2 front/rear; foreign melee4 menu/prep/active/recovery. Transparent backgrounds. Weapons toward upperright. No thirdparty art copied.",
+  "prompts": [
+    {
+      "id": "alpha",
+      "reference": "1",
+      "prompt": "Seoul, preserve long silver hair navy teal sniper identity. Subtle river curve circuit and skyline optic. ONE fullbody 3/4 rear aiming rifle diagonally upperright."
+    },
+    {
+      "id": "bravo",
+      "reference": "4",
+      "prompt": "Busan, preserve auburn ponytail red black automatic gunner. Wave-like ammo belt and harbor buckles. ONE fullbody 3/4 rear firing carbine diagonally upperright."
+    },
+    {
+      "id": "delta",
+      "reference": "2",
+      "prompt": "Incheon, preserve purple hair dark heavy armor cargo/crane frame. Four equal cells horizontal one row same boot baseline: 1 rear aiming existing missile launcher, 2 rear preparing huge industrial shock hammer above shoulder, 3 rear hammer ground slam towards upperright, 4 rear recovering hammer. No gun in hammer cells."
+    },
+    {
+      "id": "echo",
+      "reference": "3",
+      "prompt": "Daejeon, preserve long platinum hair white/black suit monocle scanner precision rifle. Grid sensor tech details. ONE fullbody 3/4 rear aiming precision rifle diagonally upperright."
+    },
+    {
+      "id": "foxtrot",
+      "reference": "support_squad",
+      "prompt": "Gwangju medic LEFT character in reference ONLY. Preserve short brown bob ivory teal medic armor and backpack. Diffuse medical light panels. ONE fullbody 3/4 rear aiming carbine diagonally upperright."
+    },
+    {
+      "id": "golf",
+      "reference": "support_squad",
+      "prompt": "Ulsan engineer CENTER character in reference ONLY. Preserve dark skin braided hair yellow navy industrial armor. Four equal cells horizontal one row same bootbaseline: 1 rear aiming existing shotgun, 2 rear poised with long shield spear, 3 rear thrusting spear towards upperright, 4 rear recovery spear. Steel ribs bolts gear motif. No guns in spear cells."
+    },
+    {
+      "id": "hotel",
+      "reference": "support_squad",
+      "prompt": "Jeju observer RIGHT character reference ONLY. Preserve purple ponytail dark gray armor pink monocle. Dark basalt segmented panel and wind shaped coat seam. ONE fullbody 3/4 rear aiming recon rifle diagonally upperright."
+    },
+    {
+      "id": "city_tokyo",
+      "prompt": "Tokyo, adult female, silver-gray short bob, graphite tactical suit magenta signal seams and crossing rail-map coat cuts. Thin energy blade, light agile silhouette.",
+      "weapon": "blade"
+    },
+    {
+      "id": "city_paris",
+      "prompt": "Paris, adult female, dark chestnut tied wavy hair, ivory short tactical coat, black armor restrained brass lattice arches on long narrow spear and small shield. Precise elegant armored silhouette.",
+      "weapon": "spear"
+    },
+    {
+      "id": "city_london",
+      "prompt": "London, adult female, short ash-brown hair, slate green heavy coat, bluegray solid shield and riveted spear, copper repair canisters. Sturdy structural repair specialist.",
+      "weapon": "spear"
+    },
+    {
+      "id": "city_newyork",
+      "prompt": "New York, adult female, dark brown ponytail, charcoal steel armor with amber lights, stepped loadbearing beam shaped massive shock hammer, stocky heavy rescuer silhouette.",
+      "weapon": "hammer"
+    },
+    {
+      "id": "city_singapore",
+      "prompt": "Singapore, adult female, black hair small knot, verdigris ivory light armor, leaf vein cooling channels and canopy medical pack, compact carbine and treatment emitter.",
+      "weapon": "ranged"
+    },
+    {
+      "id": "city_cairo",
+      "prompt": "Cairo, adult female, short dark curly hair, sand heavy armored suit navy glows, layered stone geometry plates and broad wedge shock hammer. Solid low weighted stance.",
+      "weapon": "hammer"
+    },
+    {
+      "id": "city_rio",
+      "prompt": "Rio, adult female, black hair long braid, teal gray light suit small yellowgreen signal light, curved coat cuts and reconnaissance sensor. Scout rifle.",
+      "weapon": "ranged"
+    },
+    {
+      "id": "city_istanbul",
+      "prompt": "Istanbul, adult female, copper brown low tied long hair, teal darkbrown armored coat, arch shaped shield frame and segmented long spear linked joints. Protective liaison.",
+      "weapon": "spear"
+    },
+    {
+      "id": "charlie",
+      "prompt": "Preserve silver bob red beret/navy armor identity, four equal horizontal transparent cells: rear upperright ranged shotgun, blade preparation, active short slash, recovery."
+    }
+  ]
+}

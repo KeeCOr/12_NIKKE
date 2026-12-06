@@ -89,28 +89,30 @@ public struct SquadCompositionPreview {
 }
 
 public static class CombatAdvisorLogic {
-    public const string DefaultBossTip = "Aim at active parts - break armor first.";
-    public const string ReadySquadTip = "Squad ready - drag aim markers onto weak parts.";
+    public const string DefaultBossTip = "활성 부위를 조준하세요 · 먼저 장갑을 파괴하세요";
+    public const string ReadySquadTip = "분대 준비 완료 · 조준점을 약점으로 드래그하세요";
 
     public static string GetBossPartTip(BossPartHudState[] states) {
         if (states == null || states.Length == 0) return DefaultBossTip;
+        foreach (var state in states)
+            if (state.partId == "HEAD" && state.isDestroyed)
+                return HasActivePart(states, "CORE") ? "충격파 차단 · 코어에 집중 사격!" : "충격파 차단 · 다음은 흉부 장갑 파괴";
 
-        if (HasActivePart(states, "CORE")) return "CORE exposed - focus all fire!";
-        if (HasActivePart(states, "CHEST")) return "Break CHEST to expose CORE.";
-        if (HasActivePart(states, "LEG_L") || HasActivePart(states, "LEG_R")) return "Hit LEGS to slow the boss advance.";
-        if (HasActivePart(states, "ARM_L") || HasActivePart(states, "ARM_R")) return "Break ARMS to slow boss attacks.";
-        if (HasActivePart(states, "HEAD")) return "HEAD is vulnerable - precision shots pay off.";
+        if (HasActivePart(states, "CORE")) return "코어 노출 · 전원 집중 사격!";
+        if (HasActivePart(states, "CHEST")) return "흉부 장갑을 파괴하면 코어가 드러납니다";
+        if (HasActivePart(states, "LEG_L") || HasActivePart(states, "LEG_R")) return "다리를 공격하면 보스의 접근이 느려집니다";
+        if (HasActivePart(states, "ARM_L") || HasActivePart(states, "ARM_R")) return "팔을 파괴하면 보스의 공격이 느려집니다";
+        if (HasActivePart(states, "HEAD")) return "머리 약점 노출 · 정밀 사격이 유효합니다";
 
         return DefaultBossTip;
     }
 
     public static string GetSquadTip(int reloadingCount, int downCount) {
         if (downCount > 0) {
-            string noun = downCount == 1 ? "member" : "members";
-            return $"{downCount} squad {noun} down - preserve the wall.";
+            return $"대원 {downCount}명 전투불능 · 방벽을 지키세요";
         }
-        if (reloadingCount >= 2) return $"{reloadingCount} members reloading - drag a ready shooter.";
-        if (reloadingCount == 1) return "One member reloading - keep another aim line active.";
+        if (reloadingCount >= 2) return $"{reloadingCount}명 재장전 중 · 준비된 대원의 조준점을 옮기세요";
+        if (reloadingCount == 1) return "1명 재장전 중 · 다른 대원으로 사격을 이어가세요";
         return ReadySquadTip;
     }
 
@@ -228,20 +230,20 @@ public static class CombatAdvisorLogic {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         float interval = phase.interval > 0f ? phase.interval : 1f;
         float rate = (phase.countMin + phase.countMax) * 0.5f / interval;
-        string tier = rate < LightPressureRate ? "Light"
-            : rate < RisingPressureRate ? "Rising"
-            : rate < HeavyPressureRate ? "Heavy"
-            : "Swarm";
+        string tier = rate < LightPressureRate ? "약함"
+            : rate < RisingPressureRate ? "증가"
+            : rate < HeavyPressureRate ? "강함"
+            : "군집";
 
         bool berserkerLeads = phase.berserkerW >= phase.spitterW;
         float threatWeight = berserkerLeads ? phase.berserkerW : phase.spitterW;
         float totalWeight = phase.runnerW + phase.berserkerW + phase.spitterW;
         string threat = threatWeight > 0f && totalWeight > 0f
-            ? string.Format(inv, " ({0} {1:0}%)", berserkerLeads ? "Berserker" : "Spitter", threatWeight / totalWeight * 100f)
+            ? string.Format(inv, " ({0} {1:0}%)", berserkerLeads ? "돌격병" : "산성병", threatWeight / totalWeight * 100f)
             : string.Empty;
 
-        string pressure = string.Format(inv, "{0} {1} {2}-{3}/{4:0.#}s{5}",
-            isUpcoming ? "Next:" : "Now:", tier, phase.countMin, phase.countMax, interval, threat);
+        string pressure = string.Format(inv, "{0} {1} {2}-{3}/{4:0.#}초{5}",
+            isUpcoming ? "다음:" : "현재:", tier, phase.countMin, phase.countMax, interval, threat);
         return $"{pressure} - {GetPressureRoleTip(tier, squadConfigs, downMemberIds)}";
     }
 
@@ -263,70 +265,56 @@ public static class CombatAdvisorLogic {
             }
         }
 
-        if (first == null) return "assign a cover lane before it lands.";
-        if (tier == "Light") return "all aim lines on boss parts.";
-        if (splash != null) return $"{splash} splash screens wall, rest on parts.";
+        if (first == null) return "접근 전에 잡졸 저지 역할을 정하세요";
+        if (tier == "약함") return "전원 보스 부위 집중";
+        if (splash != null) return $"{splash} 범위 공격으로 잡졸 저지 · 나머지는 부위 집중";
         string coverName = cover ?? first;
-        return tier == "Swarm"
-            ? $"no splash: {coverName} + one more on minions."
-            : $"no splash: {coverName} covers minions.";
+        return tier == "군집"
+            ? $"범위 공격 없음 · {coverName} 외 1명 잡졸 저지"
+            : $"범위 공격 없음 · {coverName} 잡졸 저지";
     }
 
     private static bool IsWeakPartSpecial(SpecialType special) {
         return special == SpecialType.WeakpointBonus || special == SpecialType.BurstAccuracy || special == SpecialType.WeakpointMark;
     }
 
+    // These are end-state observations, not a history of hits, reload gaps or loss causes.
     public static WaveResultSummary GetWaveResultSummary(bool isWin, float bossHpRatio, float wallHpRatio, int downCount, int reloadingCount) {
         bossHpRatio = Clamp01(bossHpRatio);
         wallHpRatio = Clamp01(wallHpRatio);
+        string observed = string.Format(System.Globalization.CultureInfo.InvariantCulture,
+            "종료 상태: 보스 HP {0:0}% · 방벽 HP {1:0}% · 전투불능 {2}명",
+            bossHpRatio * 100f, wallHpRatio * 100f, downCount);
+        string cue = $"종료 시 재장전 {reloadingCount}명 · 원인은 아직 확정되지 않았습니다";
 
         if (isWin) {
-            if (downCount > 0 || wallHpRatio < 0.45f) {
-                return new WaveResultSummary(
-                    "Victory - costly hold.",
-                    "The boss fell, but survival pressure nearly broke the line.",
-                    "Next: keep one member on minion cover before committing skills.",
-                    "Cue: win was costly; survival cover is the next bottleneck."
-                );
-            }
-
+            bool survivalRisk = downCount > 0 || wallHpRatio < 0.45f;
             return new WaveResultSummary(
-                "Victory - weak-part focus held.",
-                "Role damage stayed online and the wall survived the push.",
-                "Next: keep one ready shooter on CORE while reloaders rotate.",
-                "Cue: win came from weak-part uptime; keep one CORE shooter ready."
+                survivalRisk ? "승리 · 생존 주의" : "승리 · 작전 완료",
+                observed,
+                survivalRisk
+                    ? "다음 시도: 한 명을 잡졸 저지에 배치해 비교하세요"
+                    : "다음 시도: 코어가 노출되면 집중 사격을 시험하세요",
+                cue
             );
         }
 
-        if (downCount >= 2 || wallHpRatio <= 0.25f) {
+        if (wallHpRatio <= 0f || downCount >= 2 || wallHpRatio <= 0.25f) {
             return new WaveResultSummary(
-                "Defeat - squad line collapsed.",
-                $"{FormatMemberCount(downCount)} fell and the wall dropped into breach range.",
-                "Next: split aim lines between minions and boss parts before firing skills.",
-                "Cue: survival bottleneck; assign cover role before boss focus."
-            );
-        }
-
-        if (bossHpRatio >= 0.55f) {
-            string reason = reloadingCount >= 2
-                ? "The wall held, but boss damage was too low while reloads stacked."
-                : "The wall held, but boss damage was too low for the wave timer.";
-            string cueLine = reloadingCount >= 2
-                ? "Cue: damage bottleneck from stacked reloads; stagger volleys."
-                : "Cue: damage bottleneck; retarget CHEST/CORE earlier.";
-            return new WaveResultSummary(
-                "Defeat - damage window missed.",
-                reason,
-                "Next: stagger reloaders and retarget CHEST/CORE before the next volley.",
-                cueLine
+                wallHpRatio <= 0f ? "패배 · 방벽 파괴" : "패배 · 생존 위험",
+                observed,
+                "다음 시도: 잡졸 저지와 부위 공격 역할을 나눠 보세요",
+                cue
             );
         }
 
         return new WaveResultSummary(
-            "Defeat - final push mistimed.",
-            "Boss HP was low, but the squad could not finish before the breach.",
-            "Next: save one skill burst for the exposed CORE phase.",
-            "Cue: timing bottleneck; reserve burst for exposed CORE."
+            bossHpRatio >= 0.55f ? "패배 · 보스 체력 잔존" : "패배 · 작전 미완료",
+            observed,
+            reloadingCount >= 2
+                ? "다음 시도: 재장전이 겹친다면 사격 역할을 나눠 보세요"
+                : "다음 시도: 코어가 노출되면 스킬을 집중해 비교하세요",
+            cue
         );
     }
 

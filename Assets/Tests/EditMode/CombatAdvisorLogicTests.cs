@@ -9,7 +9,7 @@ public class CombatAdvisorLogicTests {
             new BossPartHudState("CHEST", 0f, 100f, true, true),
         };
 
-        Assert.AreEqual("CORE exposed - focus all fire!", CombatAdvisorLogic.GetBossPartTip(states));
+        Assert.AreEqual("코어 노출 · 전원 집중 사격!", CombatAdvisorLogic.GetBossPartTip(states));
     }
 
     [Test]
@@ -20,7 +20,7 @@ public class CombatAdvisorLogicTests {
             new BossPartHudState("CHEST", 80f, 100f, true, false),
         };
 
-        Assert.AreEqual("Break CHEST to expose CORE.", CombatAdvisorLogic.GetBossPartTip(states));
+        Assert.AreEqual("흉부 장갑을 파괴하면 코어가 드러납니다", CombatAdvisorLogic.GetBossPartTip(states));
     }
 
     [Test]
@@ -32,65 +32,102 @@ public class CombatAdvisorLogicTests {
             new BossPartHudState("CHEST", 100f, 100f, false, false),
         };
 
-        Assert.AreEqual("Hit LEGS to slow the boss advance.", CombatAdvisorLogic.GetBossPartTip(states));
+        Assert.AreEqual("다리를 공격하면 보스의 접근이 느려집니다", CombatAdvisorLogic.GetBossPartTip(states));
     }
 
     [Test]
     public void SquadTipWarnsWhenMultipleMembersReload() {
-        Assert.AreEqual("3 members reloading - drag a ready shooter.", CombatAdvisorLogic.GetSquadTip(3, 0));
+        Assert.AreEqual("3명 재장전 중 · 준비된 대원의 조준점을 옮기세요", CombatAdvisorLogic.GetSquadTip(3, 0));
     }
 
     [Test]
     public void SquadTipWarnsWhenMemberIsDown() {
-        Assert.AreEqual("1 squad member down - preserve the wall.", CombatAdvisorLogic.GetSquadTip(0, 1));
+        Assert.AreEqual("대원 1명 전투불능 · 방벽을 지키세요", CombatAdvisorLogic.GetSquadTip(0, 1));
     }
 
     [Test]
-    public void WaveResultSummaryRewardsCleanWeakPartFocus() {
-        WaveResultSummary summary = CombatAdvisorLogic.GetWaveResultSummary(true, 0.08f, 0.78f, 0, 1);
-
-        Assert.AreEqual("Victory - weak-part focus held.", summary.title);
-        Assert.AreEqual("Role damage stayed online and the wall survived the push.", summary.reason);
-        Assert.AreEqual("Next: keep one ready shooter on CORE while reloaders rotate.", summary.nextAdjustment);
+    public void VictoryWithoutHitHistoryDoesNotInventWeakpointSuccess() {
+        // No CORE hit count is supplied. A clean finish cannot prove a weakpoint plan.
+        var summary = CombatAdvisorLogic.GetWaveResultSummary(true, 0f, 0.78f, 0, 1);
+        Assert.That(summary.title, Is.EqualTo("승리 · 작전 완료"));
+        Assert.That(summary.reason, Does.Contain("보스 HP 0%").And.Contain("방벽 HP 78%").And.Contain("전투불능 0명"));
+        Assert.That(summary.cueLine, Does.Not.Contain("승리 요인").And.Not.Contain("약점을 꾸준히 공격"));
+        Assert.That(summary.nextAdjustment, Does.Contain("노출되면"));
     }
 
     [Test]
-    public void WaveResultSummaryCueHighlightsCleanWinRolePlan() {
-        WaveResultSummary summary = CombatAdvisorLogic.GetWaveResultSummary(true, 0.08f, 0.78f, 0, 1);
-
-        Assert.AreEqual("Cue: win came from weak-part uptime; keep one CORE shooter ready.", summary.cueLine);
+    public void ReloadSnapshotIsReportedAsAnEndStateWithoutClaimingDamageCause() {
+        var summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.72f, 0.66f, 0, 2);
+        Assert.That(summary.reason, Does.Contain("보스 HP 72%").And.Contain("방벽 HP 66%"));
+        Assert.That(summary.cueLine, Does.Contain("종료 시 재장전 2명"));
+        Assert.That(summary.reason + summary.cueLine, Does.Not.Contain("재장전이 겹쳐 화력이 부족"));
+        Assert.That(summary.nextAdjustment, Does.Contain("겹친다면"));
     }
 
     [Test]
-    public void WaveResultSummaryExplainsSurvivalFailureFirst() {
-        WaveResultSummary summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.34f, 0.16f, 2, 0);
-
-        Assert.AreEqual("Defeat - squad line collapsed.", summary.title);
-        Assert.AreEqual("Two members fell and the wall dropped into breach range.", summary.reason);
-        Assert.AreEqual("Next: split aim lines between minions and boss parts before firing skills.", summary.nextAdjustment);
+    public void LowBossHpWithHealthyWallDoesNotInventADefenseCollapse() {
+        var summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.12f, 0.90f, 0, 0);
+        Assert.That(summary.reason, Does.Contain("보스 HP 12%").And.Contain("방벽 HP 90%"));
+        Assert.That(summary.title + summary.reason + summary.cueLine, Does.Not.Contain("무너").And.Not.Contain("붕괴"));
+        Assert.That(summary.nextAdjustment, Does.Contain("노출되면"));
     }
 
     [Test]
-    public void WaveResultSummaryCueHighlightsSurvivalBottleneck() {
-        WaveResultSummary summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.34f, 0.16f, 2, 0);
-
-        Assert.AreEqual("Cue: survival bottleneck; assign cover role before boss focus.", summary.cueLine);
+    public void ZeroWallHpReportsADestroyedWallWithoutInventingAttackHistory() {
+        var summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.34f, 0f, 2, 0);
+        Assert.That(summary.title, Is.EqualTo("패배 · 방벽 파괴"));
+        Assert.That(summary.reason, Does.Contain("방벽 HP 0%").And.Contain("전투불능 2명"));
+        Assert.That(summary.nextAdjustment, Does.Contain("잡졸 저지"));
     }
 
     [Test]
-    public void WaveResultSummaryCallsOutLowDamageWhenWallIsHealthy() {
-        WaveResultSummary summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.72f, 0.66f, 0, 3);
-
-        Assert.AreEqual("Defeat - damage window missed.", summary.title);
-        Assert.AreEqual("The wall held, but boss damage was too low while reloads stacked.", summary.reason);
-        Assert.AreEqual("Next: stagger reloaders and retarget CHEST/CORE before the next volley.", summary.nextAdjustment);
+    public void InjuredButStandingWallIsNotCalledDestroyed() {
+        var summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.34f, 0.16f, 2, 0);
+        Assert.That(summary.title, Is.EqualTo("패배 · 생존 위험"));
+        Assert.That(summary.reason, Does.Contain("방벽 HP 16%").And.Contain("전투불능 2명"));
+        Assert.That(summary.title + summary.reason, Does.Not.Contain("붕괴").And.Not.Contain("방벽 파괴"));
     }
 
     [Test]
-    public void WaveResultSummaryCueHighlightsReloadDamageBottleneck() {
-        WaveResultSummary summary = CombatAdvisorLogic.GetWaveResultSummary(false, 0.72f, 0.66f, 0, 3);
+    public void CostlyVictoryStillReportsObservedSurvivalRisk() {
+        var summary = CombatAdvisorLogic.GetWaveResultSummary(true, 0f, 0.32f, 1, 0);
+        Assert.That(summary.title, Is.EqualTo("승리 · 생존 주의"));
+        Assert.That(summary.reason, Does.Contain("방벽 HP 32%").And.Contain("전투불능 1명"));
+        Assert.That(summary.nextAdjustment, Does.Contain("잡졸 저지"));
+    }
 
-        Assert.AreEqual("Cue: damage bottleneck from stacked reloads; stagger volleys.", summary.cueLine);
+    [Test]
+    public void ObjectiveVictoryDoesNotClaimTheSurvivingBossWasKilled() {
+        var summary = CombatAdvisorLogic.GetWaveResultSummary(true, 0.64f, 0.80f, 0, 0);
+        Assert.That(summary.title, Does.StartWith("승리"));
+        Assert.That(summary.reason, Does.Contain("보스 HP 64%"));
+        Assert.That(summary.reason, Does.Not.Contain("쓰러뜨"));
+    }
+
+    [Test]
+    public void ResultWithoutManagerDoesNotFabricateEndState() {
+        Assert.That(GameManager.Instance, Is.Null);
+        Assert.That(CampaignRuntime.Active, Is.False);
+        var uiObject = new UnityEngine.GameObject("MissingResultRecord");
+        var textObject = new UnityEngine.GameObject("Reason", typeof(UnityEngine.RectTransform), typeof(UnityEngine.UI.Text));
+        var titleObject = new UnityEngine.GameObject("Title", typeof(UnityEngine.RectTransform), typeof(UnityEngine.UI.Text));
+        try {
+            var ui = uiObject.AddComponent<ResultUI>();
+            var text = textObject.GetComponent<UnityEngine.UI.Text>();
+            const System.Reflection.BindingFlags Private = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+            typeof(ResultUI).GetField("reasonText", Private).SetValue(ui, text);
+            var title = titleObject.GetComponent<UnityEngine.UI.Text>();
+            typeof(ResultUI).GetField("resultText", Private).SetValue(ui, title);
+            typeof(ResultUI).GetMethod("Start", Private).Invoke(ui, null);
+            Assert.That(text.text, Does.Contain("전투 기록을 불러오지 못했습니다"));
+            Assert.That(title.text, Is.EqualTo("전투 결과 확인 불가"), "Missing records prove neither victory nor defeat");
+            Assert.That(title.color, Is.EqualTo(CampaignWidgets.Muted), "An unknown result needs a neutral label");
+            Assert.That(text.text, Does.Not.Contain("방벽 HP").And.Not.Contain("붕괴"));
+        } finally {
+            UnityEngine.Object.DestroyImmediate(uiObject);
+            UnityEngine.Object.DestroyImmediate(textObject);
+            UnityEngine.Object.DestroyImmediate(titleObject);
+        }
     }
 
     [Test]
@@ -164,14 +201,14 @@ public class CombatAdvisorLogicTests {
     public void WavePressureAdviceKeepsSquadOnPartsDuringLightRunnerPhase() {
         string advice = CombatAdvisorLogic.GetWavePressureAdvice(WaveSystem.GetPhaseParams(0f, false), RealLikeSquad(), true);
 
-        Assert.AreEqual("Next: Light 1-1/4s - all aim lines on boss parts.", advice);
+        Assert.AreEqual("다음: 약함 1-1/4초 - 전원 보스 부위 집중", advice);
     }
 
     [Test]
     public void WavePressureAdviceAssignsSplashMemberToHeavyBerserkerPhase() {
         string advice = CombatAdvisorLogic.GetWavePressureAdvice(WaveSystem.GetPhaseParams(50f, false), RealLikeSquad(), false);
 
-        Assert.AreEqual("Now: Heavy 4-8/3s (Berserker 30%) - Delta splash screens wall, rest on parts.", advice);
+        Assert.AreEqual("현재: 강함 4-8/3초 (돌격병 30%) - Delta 범위 공격으로 잡졸 저지 · 나머지는 부위 집중", advice);
     }
 
     [Test]
@@ -183,14 +220,14 @@ public class CombatAdvisorLogicTests {
 
         string advice = CombatAdvisorLogic.GetWavePressureAdvice(WaveSystem.GetPhaseParams(70f, false), squad, true);
 
-        Assert.AreEqual("Next: Swarm 6-10/2.5s (Berserker 35%) - no splash: Charlie + one more on minions.", advice);
+        Assert.AreEqual("다음: 군집 6-10/2.5초 (돌격병 35%) - 범위 공격 없음 · Charlie 외 1명 잡졸 저지", advice);
     }
 
     [Test]
     public void WavePressureAdviceWithoutSquadDataStillReportsPressure() {
         string advice = CombatAdvisorLogic.GetWavePressureAdvice(WaveSystem.GetPhaseParams(30f, false), null, true);
 
-        Assert.AreEqual("Next: Rising 2-4/4.5s (Berserker 15%) - assign a cover lane before it lands.", advice);
+        Assert.AreEqual("다음: 증가 2-4/4.5초 (돌격병 15%) - 접근 전에 잡졸 저지 역할을 정하세요", advice);
     }
 
     [Test]
@@ -199,8 +236,8 @@ public class CombatAdvisorLogicTests {
         squad[1].id = "delta";
         var down = new System.Collections.Generic.HashSet<string> { "delta" };
         string advice = CombatAdvisorLogic.GetWavePressureAdvice(WaveSystem.GetPhaseParams(50f, false), squad, false, down);
-        StringAssert.DoesNotContain("Delta splash", advice);
-        StringAssert.Contains("no splash", advice);
+        StringAssert.DoesNotContain("Delta 범위 공격", advice);
+        StringAssert.Contains("범위 공격 없음", advice);
     }
 
     [Test]
@@ -208,7 +245,7 @@ public class CombatAdvisorLogicTests {
         var squad = RealLikeSquad();
         squad[1].weapon.splashRadius = 0f;
         string advice = CombatAdvisorLogic.GetWavePressureAdvice(WaveSystem.GetPhaseParams(50f, false), squad, false);
-        StringAssert.Contains("no splash", advice);
+        StringAssert.Contains("범위 공격 없음", advice);
     }
 
     [Test]
@@ -227,16 +264,16 @@ public class CombatAdvisorLogicTests {
             InvokeAdvisor(advisor, "OnEnable");
             GameEvents.RaiseWavePressureChanged(WaveSystem.GetPhaseParams(50f, false), false);
             StringAssert.StartsWith("Firepower", text.text);
-            StringAssert.Contains("\nNow: Heavy", text.text);
-            StringAssert.Contains("Delta splash", text.text);
+            StringAssert.Contains("\n현재: 강함", text.text);
+            StringAssert.Contains("Delta 범위 공격", text.text);
             GameEvents.RaiseMemberDied("delta");
-            StringAssert.Contains("DELTA down", text.text);
+            StringAssert.Contains("DELTA 전투불능", text.text);
             typeof(CombatAdvisorUI).GetField("_alertUntil", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
                 .SetValue(advisor, -1f);
             InvokeAdvisor(advisor, "Update");
             StringAssert.StartsWith("Firepower", text.text);
-            StringAssert.Contains("no splash", text.text);
-            StringAssert.DoesNotContain("Delta splash", text.text);
+            StringAssert.Contains("범위 공격 없음", text.text);
+            StringAssert.DoesNotContain("Delta 범위 공격", text.text);
         } finally {
             var advisor = panel.GetComponent<CombatAdvisorUI>();
             if (advisor != null) InvokeAdvisor(advisor, "OnDisable");

@@ -44,8 +44,8 @@ public class BossHpBarUI : MonoBehaviour {
     }
 
     private static string FormatPartHp(BossPartHudState state) {
-        if (!state.isActive && !state.isDestroyed) return "OFF";
-        if (state.isDestroyed) return "BREAK";
+        if (!state.isActive && !state.isDestroyed) return "잠금";
+        if (state.isDestroyed) return "파괴";
         return $"{Mathf.CeilToInt(state.HpRatio * 100f)}%";
     }
 

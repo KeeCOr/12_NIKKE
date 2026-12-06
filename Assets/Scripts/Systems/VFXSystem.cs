@@ -39,8 +39,20 @@ public class VFXSystem : MonoBehaviour {
 
     /// Large break burst when a destroyed part accumulates enough damage.
     public void ShowPartBreak(Vector3 pos) {
-        Burst(pos, new Color(1.0f, 1.0f, 0.80f), 45, 0.65f, 7.0f, 0.15f, 1.1f, 0.25f);
-        Burst(pos, new Color(1.0f, 0.35f, 0.05f), 28, 0.45f, 4.5f, 0.10f, 0.8f, 0.40f);
+        Burst(pos, new Color(1.0f, 1.0f, 0.80f), 18, 0.38f, 6.0f, 0.11f, 0.5f, 0.25f);
+        Burst(pos, new Color(1.0f, 0.35f, 0.05f), 12, 0.30f, 4.0f, 0.08f, 0.5f, 0.40f);
+    }
+
+    /// Short amber + warm-white cue when a boss part is actually destroyed.
+    public void ShowPartDestroyed(Vector3 pos) {
+        Burst(pos, new Color(1.0f, 0.62f, 0.12f), 16, 0.30f, 3.2f, 0.09f, 0.45f, 0.30f, "VFX_PartDestroyed", 0.12f);
+        Burst(pos, new Color(1.0f, 0.94f, 0.75f), 10, 0.24f, 2.2f, 0.07f, 0.35f, 0.10f, "VFX_PartDestroyed", 0.05f);
+    }
+
+    /// Short cool cyan + blue cue when the CORE becomes exposed.
+    public void ShowCoreExposed(Vector3 pos) {
+        Burst(pos, new Color(0.20f, 0.90f, 1.00f), 14, 0.32f, 2.6f, 0.08f, 0.45f, 0.0f, "VFX_CoreExposed", 0.22f);
+        Burst(pos, new Color(0.25f, 0.45f, 1.00f), 8, 0.28f, 1.8f, 0.10f, 0.40f, 0.0f, "VFX_CoreExposed", 0.10f);
     }
 
     // ── Internal ────────────────────────────────────────────────────────────
@@ -54,9 +66,10 @@ public class VFXSystem : MonoBehaviour {
 
     private static void Burst(Vector3 pos, Color col,
             int count, float lifeMin, float speedMax,
-            float size, float duration, float gravity) {
+            float size, float duration, float gravity,
+            string name = "VFX", float radius = 0.07f) {
 
-        var go = new GameObject("VFX");
+        var go = new GameObject(name);
         go.transform.position = pos;
         var ps = go.AddComponent<ParticleSystem>();
 
@@ -79,7 +92,7 @@ public class VFXSystem : MonoBehaviour {
 
         var shape        = ps.shape;
         shape.shapeType  = ParticleSystemShapeType.Circle;
-        shape.radius     = 0.07f;
+        shape.radius     = radius;
 
         // Alpha fade over lifetime
         var col2lt = ps.colorOverLifetime;

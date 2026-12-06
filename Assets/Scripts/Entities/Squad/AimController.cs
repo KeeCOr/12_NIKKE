@@ -8,6 +8,9 @@ public class AimController : MonoBehaviour {
     public string   TargetPartId { get; private set; }
     public Vector2? DragTarget   { get; set; }
 
+    public bool HasExplicitMeleeTarget => _userTargetPart != null || _userTargetMinion != null || _hasFreeAimTarget || DragTarget.HasValue;
+    public Collider2D ExplicitMeleeCollider => _userTargetPart != null ? _userTargetPart.GetComponent<Collider2D>() : _userTargetMinion != null ? _userTargetMinion.GetComponent<Collider2D>() : null;
+
     private BossController     _boss;
     private BossPartController _userTargetPart;
     private MinionController   _userTargetMinion;
@@ -138,7 +141,7 @@ public class AimController : MonoBehaviour {
 
     private void UpdateAimVisuals() {
         bool alive = _owner == null || _owner.IsAlive;
-        bool show  = HasTarget && alive;
+        bool show  = HasTarget && alive && (_owner == null || _owner.IsSelected);
 
         if (!show) {
             if (_aimLine   != null) _aimLine.enabled   = false;
@@ -166,7 +169,7 @@ public class AimController : MonoBehaviour {
         }
 
         // Scale aim indicator with boss perspective scale so far targets look smaller
-        float bossScale = (_boss != null) ? _boss.transform.localScale.x : 1f;
+        float bossScale = 1f; // Screen-readable reticle size must not grow with the colossal body.
         if (_crosshair != null) {
             float s = _crosshairBaseScale * bossScale;
             _crosshair.transform.localScale = new Vector3(s, s, 1f);
@@ -229,7 +232,7 @@ public class AimController : MonoBehaviour {
             }
             // All priority parts destroyed but boss still alive — aim at boss body
             HasTarget      = true;
-            _desiredAimPos = _boss.transform.position;
+            _desiredAimPos = _boss.CombatAnchor;
             TargetPartId   = null;
             return;
         }

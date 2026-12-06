@@ -1,0 +1,8 @@
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEngine;
+public class SkillSequenceTests {
+ [Test]public void SixteenMotifsHaveDifferentGeometryAndFiniteCoordinates(){Assert.AreEqual(16,SkillSequence.Looks.Length);var shapes=new HashSet<string>();foreach(var look in SkillSequence.Looks)Assert.IsNotEmpty(look.Motif);for(int city=0;city<16;city++){string signature="";for(int line=0;line<6;line++)for(int n=0;n<9;n++){var p=CitySkillVisual.Shape(city,line,n/8f,1,.5f);Assert.IsFalse(float.IsNaN(p.x)||float.IsInfinity(p.y));Assert.LessOrEqual(p.magnitude,2);signature+=p.x.ToString("F3")+","+p.y.ToString("F3")+";";}Assert.IsTrue(shapes.Add(signature),"Duplicate motif "+city);}}
+ [TestCase(false)][TestCase(true)]public void PosePreparesImpactsAndReturnsExactlyToRest(bool ultimate){float w=SkillSequence.Windup(ultimate),end=SkillSequence.Duration(ultimate);for(int city=0;city<16;city++){var prep=SkillSequence.Pose(city,ultimate,w*.8f);var hit=SkillSequence.Pose(city,ultimate,w+.02f);Assert.Greater(prep.Charge,.5f);Assert.AreEqual(0,prep.Kick);Assert.Greater(hit.Kick,.9f);Assert.That(hit.Angle*prep.Angle,Is.LessThanOrEqualTo(0));var rest=SkillSequence.Pose(city,ultimate,end);Assert.AreEqual(Vector2.zero,rest.Offset);Assert.AreEqual(Vector2.one,rest.Scale);Assert.AreEqual(0,rest.Angle);}}
+ [Test]public void UltimateHasLongerAnticipationAndStrongerVisualPose(){Assert.Greater(SkillSequence.Windup(true),SkillSequence.Windup(false));Assert.Greater(SkillSequence.Duration(true),SkillSequence.Duration(false));Assert.Greater(Mathf.Abs(SkillSequence.Pose(8,true,.43f).Angle),Mathf.Abs(SkillSequence.Pose(8,false,.19f).Angle));}
+}

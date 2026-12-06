@@ -1,0 +1,87 @@
+{
+  "project": "12_NIKKE",
+  "date": "2026-11-04",
+  "source": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup",
+  "tracks": [
+    {
+      "duration": 60.0,
+      "render_cycle_seconds": 60.0,
+      "notes_per_cycle": 1040,
+      "tempo_us": 468750,
+      "cycle_beats": 128.0,
+      "composition_revision": 2,
+      "project": "12_NIKKE",
+      "track_id": "12_NIKKE",
+      "title": "교전 신호",
+      "identity": "분대 사격·펄스 베이스와 뮤트 기타",
+      "bpm": 128,
+      "meter_quarter_beats": 4,
+      "hook_scale_degrees": [
+        0,
+        0,
+        2,
+        1,
+        4,
+        3,
+        1,
+        -1
+      ],
+      "hook_rhythm": [
+        1,
+        1,
+        2,
+        4,
+        1,
+        2,
+        1,
+        4
+      ],
+      "instruments_gm_zero_based": [
+        29,
+        81
+      ],
+      "mode": "minor",
+      "tonic_midi": 52,
+      "ogg": "D:\\CodexWork\\20261104-game-bgm\\rendered\\12_NIKKE.ogg",
+      "midi": "D:\\CodexWork\\20261104-game-bgm\\rendered\\12_NIKKE.mid",
+      "sample_rate": 44100,
+      "channels": 2,
+      "frames": 2646000,
+      "peak": 0.3850175440311432,
+      "rms": 0.0671447291970253,
+      "seam_step": 0.0008731260895729065,
+      "sha256": "76685d55a73045dc56eb8fb25c8adc1f0bf51c6381133572d7a6b0c58dda34e9",
+      "loudness_pre_normalization": {
+        "input_i": "-28.29",
+        "input_tp": "-15.40",
+        "input_lra": "1.50",
+        "input_thresh": "-38.29",
+        "output_i": "-20.72",
+        "output_tp": "-7.96",
+        "output_lra": "1.10",
+        "output_thresh": "-30.72",
+        "normalization_type": "dynamic",
+        "target_offset": "-0.28"
+      },
+      "composition": "Original MIDI leitmotif and arrangement; rendered with GeneralUser GS 2.0.3 and FluidSynth 2.6.2.",
+      "soundfont_license_url": "https://github.com/mrbumpy409/GeneralUser-GS/blob/main/documentation/LICENSE.txt",
+      "auditory_review": "not verified; signal and asset checks only"
+    }
+  ],
+  "installed_assets": [
+    {
+      "track_id": "12_NIKKE",
+      "path": "Assets/Resources/Audio/generated/bgm_loop.ogg",
+      "before_sha256": "586735f25b5f677979e66206cc6dd1c43aaf9de0043697c67c24c149ec6ba95b",
+      "before_bytes": 169891,
+      "sha256": "76685d55a73045dc56eb8fb25c8adc1f0bf51c6381133572d7a6b0c58dda34e9",
+      "bytes": 1105766,
+      "duration": 60.0,
+      "title": "교전 신호"
+    }
+  ],
+  "playback": "existing owner preserved",
+  "verification": "media decoded and measured; game-specific tests recorded separately",
+  "executable_updated": false,
+  "perceptual_identification": "unverified; requires blind listening"
+}

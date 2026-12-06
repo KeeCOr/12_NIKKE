@@ -1,0 +1,413 @@
+{
+  "project": "12_NIKKE",
+  "specDocs": [],
+  "bgmIdentity20261104": {
+    "manifest": "docs/audio/BGM_IDENTITY_20261104.json",
+    "date": "2026-11-04",
+    "assets": [
+      {
+        "path": "Assets/Resources/Audio/generated/bgm_loop.ogg",
+        "bytes": 1105766,
+        "sha256": "76685d55a73045dc56eb8fb25c8adc1f0bf51c6381133572d7a6b0c58dda34e9",
+        "title": "교전 신호"
+      }
+    ],
+    "actualPlayback": "existing player; exact file path retained",
+    "executableUpdated": false
+  },
+  "colossalBattlefield20261104": {
+    "sourceChat": "01a1a526-4b42-7053-a6d1-0bbae40df177",
+    "bossSprite": "Assets/Sprites/Enemy/B_1_NM.png",
+    "provenance": "image_gen cleanup of existing boss sprite; original shape preserved, true transparency, grid residue removed",
+    "reuse": [
+      "Assets/Sprites/UI/Generated/Portraits",
+      "Assets/Sprites/Object/Generated/Slices"
+    ],
+    "newDependencies": [],
+    "deliveredVersion": "1.7.3",
+    "managedSha256": "ccacd0e2d405e9eb2573f545277ea5ae426d887254d3f6b3aa2296dac478a6ab"
+  },
+  "articulatedAnimation20261105": {
+    "version": "1.7.5",
+    "method": "CPU fixed-UV 20x28 mesh,609 vertices each,soft regional pivot weights",
+    "actors": "boss and five squad members",
+    "reusedArt": true,
+    "newArtworkFrames": false,
+    "newDependencies": [],
+    "preview": "C:/Users/bada/Documents/Codex/2026-11-04/12/outputs/12_보스_스쿼드_애니메이션_미리보기.gif"
+  },
+  "mapView20261106": {
+    "version": "1.7.6",
+    "background": "Assets/Sprites/Background/stage_1_oblique.png",
+    "provenance": "image_gen new diagonal industrial-road composition using existing stage_1.png reference",
+    "sha256": "ed74d317f769cc676dcf2367e840f15a65624167534940501996be94fc39e02b",
+    "originalBackgroundPreserved": true,
+    "propAssets": "existing generated tech/concrete/broken/pylon sprites, bottom pivots",
+    "newDependencies": []
+  },
+  "barricadeDesign20261106": {
+    "version": "1.7.7",
+    "asset": "Assets/Sprites/Object/Generated/industrial_barricades.png",
+    "provenance": "image_gen three-state sheet using existing industrial road and obsolete tech barricade references",
+    "sha256": "a9fc5aea567fe00c94c44607f103cdc600ff3228eb4d35a6ad4a686aca8d6075",
+    "states": [
+      "industrial_intact",
+      "industrial_damaged",
+      "industrial_critical"
+    ],
+    "appliedObjects": 6,
+    "newDependencies": []
+  },
+  "campaignStructure20261106": {
+    "version": "1.8.0 preview",
+    "sourceChat": "01a1a526-4b42-7053-a6d1-0bbae40df177",
+    "asset": "Assets/Sprites/Character/support_squad.png",
+    "subSprites": [
+      "foxtrot",
+      "golf",
+      "hotel"
+    ],
+    "provenance": "image_gen original3 support soldiers; style reference existing character1; generated transparent sheet, native Unity slice, centered pivots",
+    "data": "Assets/Resources/Campaign/Roster.asset",
+    "scene": "Assets/Scenes/Lobby.unity",
+    "newDependencies": []
+  },
+  "shardRecruitment20261106": {
+    "version": "1.8.1",
+    "roster": 8,
+    "art": "existing sprites retained",
+    "code": "Assets/Scripts/Campaign/ShardRules.cs",
+    "tests": "122 Edit + 27 distinct Play tests passed; 1 repeated layout check",
+    "pending": "overseas art, melee, poses, dialogue tutorial"
+  },
+  "worldSquad20261106": {
+    "version": "1.9.0",
+    "members": 16,
+    "newSheets": 16,
+    "newNativeSprites": 45,
+    "artPath": "Assets/Sprites/Character/CityCombat",
+    "promptRecord": "docs/art/CITY_COMBAT_20261106.json",
+    "artMethod": "built-in image_gen; domestic identity references; independent foreign design",
+    "systems": [
+      "WorldSquadRules",
+      "MeleeAttackController",
+      "CityCombatPose",
+      "TutorialRules",
+      "TutorialDirector",
+      "TutorialOverlay"
+    ],
+    "tests": "164 Edit +32 GPUPlay passed; final extra layout2/2;3 resolutions reviewed",
+    "release": "D:/CodexOutputs/SquadVsMonster/SquadVsMonster.exe",
+    "limits": "manual whole-game and long-term balance unverified",
+    "dllSha256": "27b8589bfbfd761fd48b5ef7784fe0311e480735096a78d5a09d002b37af0fef",
+    "startup": "D3D11 8 seconds; Error/Exception0; owned process stopped"
+  },
+  "meleeCharge20261107": {
+    "version": "1.9.1",
+    "source": "Assets/Scripts/Entities/Squad/MeleeAttackController.cs",
+    "art": "existing45native sprites reused",
+    "behavior": "target contact approach / one swing / original slot return / .2second rest",
+    "tests": "166 Edit/33 GPUPlay passed; actual boss outbound-hit-return at3res",
+    "dllSha256": "3e79e7cbdd9b007243445dc75fe12617eab11463eae34bb2f390a9a45786fafe",
+    "startup": "8seconds D3D11 Error/Exception0; ownedprocessclosed"
+  },
+  "personalSkills20261107": {
+    "version": "1.10.0",
+    "active": 16,
+    "ultimate": 16,
+    "rogueCards": 8,
+    "newArtAssets": 0,
+    "reuse": [
+      "CampaignWidgets",
+      "VFXSystem.ShowHit",
+      "VFXSystem.ShowExplosion",
+      "CampaignRoster"
+    ],
+    "scripts": [
+      "CombatAbilityRules",
+      "RogueRunState",
+      "CombatAbilities",
+      "CombatAbilityHUD"
+    ],
+    "runScoped": true
+  },
+  "skillPresentation20261107": {
+    "version": "1.11.0",
+    "profiles": 16,
+    "variants": 32,
+    "newRasterAssets": 0,
+    "newAudioFiles": 0,
+    "geometry": "native 14 paths x 40 points x glow/core per cast; maximum5 simultaneous casts",
+    "audio": "scene-owned synthesized AudioClip cache, existing volume/mute",
+    "reuse": [
+      "CityCombat rear sprites",
+      "SpritePuppetMesh",
+      "Sprites/Default"
+    ],
+    "scripts": [
+      "SkillSequence",
+      "SkillPresentation",
+      "CitySkillVisual"
+    ],
+    "references": [
+      "NIKKE existing reviewed battle",
+      "Stellar Blade official Rush/Beta still images"
+    ]
+  },
+  "nikkeUI20261129": {
+    "version": "1.12.0",
+    "scripts": [
+      "TacticalHudLayout",
+      "TacticalFormationInfo",
+      "CampaignBattleHUD",
+      "CombatAbilityHUD",
+      "CampaignUI"
+    ],
+    "assets": [
+      {
+        "path": "Assets\\Resources\\UI\\Campaign\\icon_supply.png",
+        "source": "Assets\\Sprites\\UI\\Generated\\Slices\\icon_supply.png",
+        "sha256": "06c3b0ab437cde2fa3fa1e15a4b5145ab5f2b091c677c747378be42ead4d53f5",
+        "provenance": "existing project asset, unchanged pixels, new Resources import GUID"
+      },
+      {
+        "path": "Assets\\Resources\\UI\\Campaign\\icon_resource.png",
+        "source": "Assets\\Sprites\\UI\\Generated\\Slices\\icon_resource.png",
+        "sha256": "3a2851b0300f15aae2ec46341617a492e701f557747ab51a2e33213003c79daa",
+        "provenance": "existing project asset, unchanged pixels, new Resources import GUID"
+      }
+    ],
+    "newThirdPartyAssets": 0
+  },
+  "manualPlay20261129": {
+    "version": "1.12.1",
+    "assetsAdded": 0,
+    "scripts": [
+      "CampaignRuntime",
+      "CampaignBattleHUD",
+      "CombatAbilityHUD",
+      "SquadMemberController",
+      "CombatAdvisorLogic",
+      "ResultUI"
+    ],
+    "evidence": "D:\\CodexBuilds\\tasks\\12-manual-20261129\\native-play-report.json"
+  },
+  "commandUI20261129": {
+    "version": "1.13.0",
+    "background": {
+      "path": "Assets\\Resources\\UI\\Campaign\\bg_command.png",
+      "source": "Assets\\Sprites\\Background\\stage_1_oblique.png",
+      "sha256": "ed74d317f769cc676dcf2367e840f15a65624167534940501996be94fc39e02b",
+      "provenance": "Existing project map pixels unchanged; separate Resources importer GUID"
+    },
+    "newThirdPartyAssets": 0,
+    "retainedUnusedAsset": "Assets/Resources/UI/Campaign/button-frame-atlas.png",
+    "scripts": [
+      "CampaignWidgets/CampaignUI",
+      "TacticalHudLayout",
+      "SquadHpBarUI",
+      "TutorialOverlay",
+      "CombatAbilityHUD",
+      "CampaignBattleHUD",
+      "ResultUI"
+    ],
+    "reference": "https://gamewith.jp/nikke/article/show/372161",
+    "referenceScope": "Cropped actual lobby screenshot inspected; third-party reference image not included in game",
+    "dll_sha256": "f204641a11b3a64909468f58e0235e18d34c7b8d318ca09b633a5d2ff44468ad",
+    "verification": "239distinct passed +16overlapping result-fix checks;3resolution GPU renders; final silent hidden native8sec errors0"
+  },
+  "lobbyClearView20261129": {
+    "version": "1.13.1",
+    "newAssets": 0,
+    "scripts": [
+      "CampaignUI",
+      "TutorialOverlay"
+    ],
+    "requestScope": "User clarified headquarters/menu, not battle",
+    "art": "Existing roster sprites reused unchanged",
+    "verificationRecord": "docs/superpowers/plans/2026-11-29-lobby-clear-view.md",
+    "dll_sha256": "5817361a9f30a2fc90b899f476297d2e45c82ff9b7af6b434ed5b695bc8e8bd0",
+    "verification": "Broad240 checks before final adjustment; final affected18/18 incl new pending case;241 distinct across stages.3resGPU, native silent startup8sec errors0."
+  },
+  "barrierTraversalFix20261129": {
+    "version": "1.13.2",
+    "newAssets": 0,
+    "scripts": [
+      "MinionController",
+      "TerrainManager",
+      "BossController"
+    ],
+    "verificationRecord": "docs/superpowers/plans/2026-11-29-barrier-collision.md",
+    "verification": "196Edit+54Play+1isolated metrics=251 passed; silent native8sec errors0; original saves/preferences restored",
+    "dll_sha256": "061758ea310507403faff8f247a7e0ba6515fd2f33732fac74ba66f81bfdd986"
+  },
+  "perspectiveMotion20261129": {
+    "version": "1.14.0",
+    "newArtAssets": 0,
+    "newProjectHelper": "Assets/Scripts/Presentation/BattlefieldPerspective.cs",
+    "reused": "Existing sprites, ground collision, actor controllers and presentation components",
+    "verificationRecord": "docs/superpowers/plans/2026-11-29-perspective-motion.md",
+    "verification": "201Edit+55Play+1isolated metrics=257; final affected15+12 overlapping reruns passed;3resolution GPU; silent native8sec errors0; original saves/preferences restored",
+    "dll_sha256": "1ca2075704c41ec7ea64eb6064cc1cfcbc66708e54b69cb7c2957489d3762f00"
+  },
+  "battleUiClear20261129": {
+    "version": "1.14.1",
+    "newArtAssets": 0,
+    "newProjectLayout": "Assets/Scripts/UI/BattleHudCompactLayout.cs",
+    "scripts": [
+      "UIManager",
+      "CombatAdvisorUI",
+      "CampaignBattleHUD",
+      "CombatAbilityHUD",
+      "TacticalHudLayout"
+    ],
+    "verificationRecord": "docs/superpowers/plans/2026-11-29-battle-clear-ui.md",
+    "verification": "201Edit+56Play+1isolated metrics=258; final affected15 passed;3resolution GPU; silent native8sec errors0; original saves/preferences restored",
+    "dll_sha256": "4368deeac4553d8c27c062bcc06dc50173ddb1d5223be3e7dce41d0d1c4a7962"
+  },
+  "resourceDedupe20261202": {
+    "state": "source_engine_identity_and_final_runtime_verified",
+    "authorization": "User corrected that only duplicate files were being removed and asked to route to one retained original; root coordinated exact moves/reference mapping.",
+    "background": {
+      "previousPath": "Assets/Sprites/Background/stage_1_oblique.png",
+      "retainedPath": "Assets/Resources/UI/Campaign/bg_command.png",
+      "sha256": "ed74d317f769cc676dcf2367e840f15a65624167534940501996be94fc39e02b",
+      "retainedGuid": "b093d79713cf40fbbfdd8b1fd509b4a6",
+      "consumers": [
+        "Game.unity Background",
+        "Campaign/Roster battlefield",
+        "MapViewPass",
+        "CampaignSetup"
+      ],
+      "textureType": 8,
+      "spriteMode": 1,
+      "pixelsPerUnit": 100,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "newCopy": false
+    },
+    "characters": [
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-1d1a6e51-14b3-4af2-9456-a3a1a6ebe0a5.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\CityCombat\\delta.png",
+        "bytes": 1436752,
+        "expectedSha256": "83694a866de98fb10b74fafaeeaa6cc896810e74c21ac2846a22eb8da1d46ccd",
+        "actualSha256": "83694a866de98fb10b74fafaeeaa6cc896810e74c21ac2846a22eb8da1d46ccd",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      },
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-31cbbc04-27fc-4ae4-a103-cf3a999dbf8a.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\CityCombat\\city_london.png",
+        "bytes": 1516102,
+        "expectedSha256": "438544ca950620634f6671f773416924dc78f7bcda4fd41ba78d59f5ffdfb003",
+        "actualSha256": "438544ca950620634f6671f773416924dc78f7bcda4fd41ba78d59f5ffdfb003",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      },
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-5b5d5f3e-39e5-4c30-a4b6-d66fdd80c16d.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\CityCombat\\city_tokyo.png",
+        "bytes": 1350905,
+        "expectedSha256": "e72427f008c9cb3c43612223e3ff44aa1f528fc3e5c95483c1b216978e16e1fb",
+        "actualSha256": "e72427f008c9cb3c43612223e3ff44aa1f528fc3e5c95483c1b216978e16e1fb",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      },
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-70a3ad83-c890-4585-99dd-fe1c040a2b66.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\CityCombat\\city_cairo.png",
+        "bytes": 1342971,
+        "expectedSha256": "7cfe8224138fffebb81e98b598d70c7d3d49eecd3cfcfa748c27989415aa4f49",
+        "actualSha256": "7cfe8224138fffebb81e98b598d70c7d3d49eecd3cfcfa748c27989415aa4f49",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      },
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-ac6d1320-c0ec-4bab-996c-49af2922c414.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\CityCombat\\city_istanbul.png",
+        "bytes": 1424759,
+        "expectedSha256": "620be351dfd59766802113e42c98e71c0b273cff4d98d23514a659d9a1a7f9a0",
+        "actualSha256": "620be351dfd59766802113e42c98e71c0b273cff4d98d23514a659d9a1a7f9a0",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      },
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-adbc538a-ea91-4914-8897-90355e7b69ab.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\CityCombat\\city_newyork.png",
+        "bytes": 1603949,
+        "expectedSha256": "761febbc7424b7c9db7bef96947cbda71c4f2da6093057886d8da959d467660e",
+        "actualSha256": "761febbc7424b7c9db7bef96947cbda71c4f2da6093057886d8da959d467660e",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      },
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-ba60e82a-8458-4a27-bbdc-29166557ca7c.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\support_squad.png",
+        "bytes": 1504242,
+        "expectedSha256": "337f45aaaf5c2e64f556805238ff0b15eeb6a7808581d269e1c635929c6c5436",
+        "actualSha256": "337f45aaaf5c2e64f556805238ff0b15eeb6a7808581d269e1c635929c6c5436",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      },
+      {
+        "source": "C:\\Users\\bada\\.codex\\generated_images\\01a1a526-4b42-7053-a6d1-0bbae40df177\\exec-fc377470-5a09-4e55-bde6-9fb853c4aaa6.png",
+        "destination": "D:\\CodexBuilds\\workspaces\\12_NIKKE-matchup\\Assets\\Sprites\\Character\\CityCombat\\golf.png",
+        "bytes": 1421504,
+        "expectedSha256": "132d3826a3579d6474f14a97587707578fe2b5a98f0a0fe7d741f28167230170",
+        "actualSha256": "132d3826a3579d6474f14a97587707578fe2b5a98f0a0fe7d741f28167230170",
+        "sourceAbsent": true,
+        "operation": "PowerShell Move-Item, not copy"
+      }
+    ],
+    "metadata": [
+      {
+        "path": "Assets/Sprites/Character/CityCombat/city_london.png.meta",
+        "guid": "fafcc41ed16ad6d4abd50702ab97c0f3",
+        "sha256": "7af62f100a1a5916d9717944bb12e50f457e4aa305923f93bf1fee5a59c3712d",
+        "byteIdenticalToPreDeletion": true
+      },
+      {
+        "path": "Assets/Sprites/Character/CityCombat/city_newyork.png.meta",
+        "guid": "64b6e77c53344d7468bce42c6b0e61a2",
+        "sha256": "d7587d53ef3c0f1916ab1eddd90eb868a51861bbad1583cb4f3ee804b80d022c",
+        "byteIdenticalToPreDeletion": true
+      },
+      {
+        "path": "Assets/Sprites/Character/support_squad.png.meta",
+        "guid": "34c157b2d8860984d8715b87cdd011a2",
+        "sha256": "d8391c5d214010bb50053954f068d12e4ac974962688cf33b4576432f3893fae",
+        "byteIdenticalToPreDeletion": true
+      }
+    ],
+    "newArt": false,
+    "newAuthoritativeCopies": false,
+    "runtimeAbsolutePaths": false,
+    "engineIdentityRegression": "RetainedAssetIdentityTests 3/3 pass within fresh EditMode206/206; preserved original 11 subSprite GUID/subID/rect/pivot/PPU and Roster bindings",
+    "evidence": "D:\\CodexBuilds\\tasks\\12-persona-20261202\\eight-character-move-receipt.json",
+    "finalVersion": "1.14.2 preview",
+    "fullRuntimeFiles": 132,
+    "finalManifestSha256": "744bf06127b7978857a1ff1b4d15e9eb4056ac5e08d6e658670542fb425e861b",
+    "runtimeEvidence": "D:\\CodexBuilds\\tasks\\12-persona-20261202\\native-final\\natural-head\\native-actions.json"
+  },
+  "eventSfx20261203": {
+    "scope": "original deterministic event feedback only; combat rules, timing, saves, scene serialization, and existing BGM bytes unchanged",
+    "manifest": "Assets/Resources/Audio/generated/event_sfx_manifest_20261203.json",
+    "generator": "tools/generate_event_sfx.cjs",
+    "format": "44.1kHz mono 16-bit PCM WAV",
+    "assets": [
+      { "path": "Assets/Resources/Audio/generated/sfx_gunshot.wav", "sha256": "907d135597995b6bf6c9bb1655156e83a5c3ec6a34f5ad2d0e0319f13db03aa8", "event": "OnFireBullet" },
+      { "path": "Assets/Resources/Audio/generated/sfx_reload.wav", "sha256": "3c38ad68cf90218bdb351f3dfa52c89d4861dad223960d35274f2556dae00b6f", "event": "OnReloadComplete" },
+      { "path": "Assets/Resources/Audio/generated/sfx_explosion.wav", "sha256": "ec31ba1719e5740677e83285cb12399f96c1cc5ffa2f84da7eabb5fc046abb40", "event": "OnBombActivated" },
+      { "path": "Assets/Resources/Audio/generated/sfx_boss_attack.wav", "sha256": "33778a5633870b4345b6eb5585a60ca07dc6a38eb4ee9cb00ec5481e9e460493", "event": "OnBossAttack" },
+      { "path": "Assets/Resources/Audio/generated/sfx_boss_enrage.wav", "sha256": "b420e5a8e210185e815a57afcd99e44c51c73adfbad20d168332db716491f63b", "event": "OnBossEnraged" },
+      { "path": "Assets/Resources/Audio/generated/sfx_victory.wav", "sha256": "ca6055089021f613ea4a34d1cff626b3bd5e1c9016a9850e329c98266c883b43", "event": "OnGameEnded(true)" },
+      { "path": "Assets/Resources/Audio/generated/sfx_defeat.wav", "sha256": "991639c83d34a8bf2a14152cd86b4d213de605ec7945312368a3f36e67740532", "event": "OnGameEnded(false)" }
+    ],
+    "referenceBoundary": "NIKKE official site genre review only; no original-game audio, voices, samples, waveforms, branding, or character material included",
+    "verification": "target EditMode 26/26 and full EditMode 220/220 pass; Direct3D11 PlayMode 56/58 with two unrelated current-worktree failures recorded in docs/audio/EVENT_SFX_20261203.md",
+    "delivery": "No Windows package replacement because the shared checkout has broad concurrent dirty changes."
+  }
+}

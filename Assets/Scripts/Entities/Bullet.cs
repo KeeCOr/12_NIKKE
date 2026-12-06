@@ -4,10 +4,12 @@ using UnityEngine.Pool;
 public class Bullet : MonoBehaviour {
     public IObjectPool<Bullet> Pool   { get; set; }
     public float               Damage => _damage;
+    public string OwnerId { get; private set; }
 
     /// <summary>Remove this bullet from the scene (called by external systems such as BossWeakspot).</summary>
     public void Consume() => ReturnToPool();
 
+    private bool _tutorialAssigned;
     private float _speed;
     private float _damage;
     private float _splashRadius;
@@ -25,6 +27,8 @@ public class Bullet : MonoBehaviour {
     void Awake() { _trail = GetComponent<TrailRenderer>(); }
 
     public void Initialize(BulletData data, BossController boss) {
+        OwnerId = data.ownerId;
+        _tutorialAssigned = TutorialDirector.IsUserAssigned(data.ownerId,data.targetPartId);
         _speed        = data.speed;
         _damage       = data.damage;
         _splashRadius = data.splashRadius;
@@ -50,7 +54,11 @@ public class Bullet : MonoBehaviour {
     void OnTriggerEnter2D(Collider2D other) {
         var part = other.GetComponent<BossPartController>();
         if (part != null && _boss != null) {
-            _boss.TakeDamage(part.PartId, _damage, transform.position);
+            // Aimed shot: pass through other parts of the same boss so the selected active part receives the hit.
+            var target = string.IsNullOrEmpty(_targetPartId) ? null : _boss.GetPart(_targetPartId);
+            if (target != null && target.IsActive && target != part && _boss.GetPart(part.PartId) == part) return;
+            float applied = _boss.TakeDamage(part.PartId, _damage, transform.position);
+            if (applied > 0f) { GameEvents.RaiseConfirmedCombatHit(OwnerId); if(_tutorialAssigned) GameEvents.RaiseConfirmedPartHit(OwnerId,part.PartId); }
             if (_bulletType == BulletType.Rocket && _splashRadius > 0f) {
                 VFXSystem.Instance?.ShowExplosion(transform.position);
                 int count = Physics2D.OverlapCircleNonAlloc(transform.position, _splashRadius, _splashBuffer);
@@ -66,13 +74,15 @@ public class Bullet : MonoBehaviour {
 
         var minion = other.GetComponent<MinionController>();
         if (minion != null) {
-            minion.TakeDamage(_damage);
+            bool confirmedHit = minion.IsAlive && _damage > 0f;
+            minion.TakeDamage(_damage*(BattleTactics.Instance!=null?BattleTactics.Instance.MinionDamageMultiplier(minion):1f));
+            if (confirmedHit) { GameEvents.RaiseCombatHit(transform.position); GameEvents.RaiseConfirmedCombatHit(OwnerId); }
             if (_bulletType == BulletType.Rocket && _splashRadius > 0f) {
                 VFXSystem.Instance?.ShowExplosion(transform.position);
                 int count = Physics2D.OverlapCircleNonAlloc(transform.position, _splashRadius, _splashBuffer);
                 for (int i = 0; i < count; i++) {
                     var m = _splashBuffer[i].GetComponent<MinionController>();
-                    if (m != null && m != minion) m.TakeDamage(_damage * 0.5f);
+                    if (m != null && m != minion) m.TakeDamage(_damage * 0.5f*(BattleTactics.Instance!=null?BattleTactics.Instance.MinionDamageMultiplier(m):1f));
                 }
             }
             ReturnToPool();

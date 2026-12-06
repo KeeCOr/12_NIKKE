@@ -1,0 +1,4 @@
+{
+ "name": "SquadVsMonster.Tests.PlayMode", "references": ["SquadVsMonster"],
+ "optionalUnityReferences": ["TestAssemblies"], "autoReferenced": false
+}

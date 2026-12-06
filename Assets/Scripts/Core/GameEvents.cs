@@ -1,7 +1,12 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 public static class GameEvents {
+    public static event Action<string,string> OnUserPartAssigned,OnConfirmedPartHit;
+    public static void RaiseUserPartAssigned(string owner,string part)=>OnUserPartAssigned?.Invoke(owner,part);
+    public static void RaiseConfirmedPartHit(string owner,string part)=>OnConfirmedPartHit?.Invoke(owner,part);
+    public static event Action<string> OnConfirmedCombatHit;
+    public static void RaiseConfirmedCombatHit(string ownerId) => OnConfirmedCombatHit?.Invoke(ownerId);
     public static event Action<float, float>        OnBossHpChanged;
     public static event Action<BossPartHudState[]>  OnBossPartHpChanged;
     public static event Action<string>              OnBossPartDestroyed;
@@ -15,6 +20,8 @@ public static class GameEvents {
     public static event Action<string>              OnMemberDied;
     public static event Action<Vector2, float>      OnBossShockwave;
     public static event Action                      OnBossAttack;
+    public static event Action<Vector3>             OnCombatHit;
+    public static event Action<Vector2>             OnBombActivated;
     public static event Action<float, float>        OnWallHpChanged;
     public static event Action                      OnWallDestroyed;
     public static event Action<MinionType, Vector2> OnSpawnMinion;
@@ -35,6 +42,8 @@ public static class GameEvents {
     public static void RaiseMemberDied(string id)                        => OnMemberDied?.Invoke(id);
     public static void RaiseBossShockwave(Vector2 pos, float damage)     => OnBossShockwave?.Invoke(pos, damage);
     public static void RaiseBossAttack()                                 => OnBossAttack?.Invoke();
+    public static void RaiseCombatHit(Vector3 position)                  => OnCombatHit?.Invoke(position);
+    public static void RaiseBombActivated(Vector2 position)              => OnBombActivated?.Invoke(position);
     public static void RaiseWallHpChanged(float hp, float max)           => OnWallHpChanged?.Invoke(hp, max);
     public static void RaiseWallDestroyed()                              => OnWallDestroyed?.Invoke();
     public static void RaiseSpawnMinion(MinionType type, Vector2 pos)    => OnSpawnMinion?.Invoke(type, pos);
@@ -43,12 +52,14 @@ public static class GameEvents {
     public static void RaiseWavePressureChanged(WaveSystem.PhaseParams phase, bool isUpcoming) => OnWavePressureChanged?.Invoke(phase, isUpcoming);
 
     public static void ClearAllListeners() {
+        OnUserPartAssigned=null; OnConfirmedPartHit=null; OnConfirmedCombatHit=null;
         OnBossHpChanged = null; OnBossPartHpChanged = null; OnBossPartDestroyed = null; OnBossEnraged = null;
         OnBossDefeated = null; OnFireBullet = null; OnAmmoChanged = null;
         OnReloadStarted = null; OnReloadProgress = null; OnReloadComplete = null; OnMemberDied = null;
         OnBossShockwave = null; OnBossAttack = null; OnWallHpChanged = null;
         OnWallDestroyed = null; OnSpawnMinion = null; OnGameEnded = null; OnBossPartBreak = null;
         OnWavePressureChanged = null;
+        OnCombatHit = null; OnBombActivated = null;
     }
 }
 

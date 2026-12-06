@@ -46,7 +46,7 @@ public class BossPartController : MonoBehaviour {
         IsActive = true;
         if (_collider != null) _collider.enabled = true;
         if (_renderer != null)
-            _renderer.color = new Color(_activeColor.r, _activeColor.g, _activeColor.b, 0.70f);
+            _renderer.color = new Color(_activeColor.r, _activeColor.g, _activeColor.b, 0.06f);
     }
 
     public void UpdateDebuff(float delta) {
@@ -86,7 +86,7 @@ public class BossPartController : MonoBehaviour {
 
     private IEnumerator HitFlashCoroutine() {
         if (_renderer == null) yield break;
-        _renderer.color = Color.white;
+        _renderer.color = new Color(1f,1f,1f,.12f);
         yield return new WaitForSeconds(0.07f);
         UpdateDamageVisual();   // re-apply correct damage-tinted color
     }
@@ -101,7 +101,7 @@ public class BossPartController : MonoBehaviour {
     private void DestroyPart() {
         IsDestroyed = true;
         // Collider stays enabled so bullets still register hits on the destroyed area
-        if (_renderer != null) _renderer.color = new Color(0.10f, 0.02f, 0.02f, 0.60f);
+        if (_renderer != null) _renderer.color = new Color(0.10f, 0.02f, 0.02f, 0.025f);
         GameEvents.RaiseBossPartDestroyed(PartId);
     }
 }

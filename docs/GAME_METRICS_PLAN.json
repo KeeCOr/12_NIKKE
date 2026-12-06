@@ -1,0 +1,463 @@
+{
+  "schema_version": "1.0.0",
+  "game_id": "game-12",
+  "number": 12,
+  "name": "SquadVsMonster",
+  "source_root": "D:/CodexBuilds/workspaces/12_NIKKE-matchup",
+  "gdd_files": [
+    "D:/CodexBuilds/workspaces/12_NIKKE-matchup/docs/SquadVsMonster_기획서.md",
+    "D:/CodexBuilds/workspaces/12_NIKKE-matchup/docs/SquadVsMonster_기획서.html"
+  ],
+  "status": {
+    "spec": "applied_to_gdd",
+    "runtime_added_this_task": true,
+    "pivot_execution": "generated_runtime_qa"
+  },
+  "core_loop": "편성/성향 확인 → 약점 조준·타이밍 대응 → 승패 병목 확인 → 재편성",
+  "run_unit": "Launch의 저장 성공부터 RetrySettlement의 결과/보상 저장 성공까지 관찰된 한 작전. 이전 세션의 미정산 복원은 settlement_committed.observed_here=false이며 새 출발·전체 소요시간을 만들지 않는다.",
+  "existing_measurement": [
+    "GameEvents bus and CampaignRun.runId/pendingRun/settledRunIds; CampaignRuntime Commit/Mutate/Launch/Complete/RetrySettlement with CampaignSave supply persistence/idempotence. These are gameplay state, not full analytics."
+  ],
+  "events": [
+    {
+      "name": "session_started",
+      "status": "implemented",
+      "trigger": "Create",
+      "hook": {
+        "file": "D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/Metrics/GameMetrics.cs",
+        "symbol": "Create"
+      },
+      "fields": {},
+      "dedupe": "unique event_id; authoritative accepted transition only; run terminal idempotent"
+    },
+    {
+      "name": "session_ended",
+      "status": "implemented",
+      "trigger": "Dispose",
+      "hook": {
+        "file": "D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/Metrics/GameMetrics.cs",
+        "symbol": "Dispose"
+      },
+      "fields": {
+        "dropped_events": "number",
+        "write_failures": "number"
+      },
+      "dedupe": "unique event_id; authoritative accepted transition only; run terminal idempotent"
+    },
+    {
+      "name": "run_started",
+      "status": "implemented",
+      "trigger": "Launch after successful persisted TryBeginRun",
+      "hook": {
+        "file": "D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/Campaign/CampaignRuntime.cs",
+        "symbol": "Launch after successful persisted TryBeginRun"
+      },
+      "fields": {
+        "mode_id": "string",
+        "stage_id": "string",
+        "difficulty_id": "string",
+        "previous_run_id": "string"
+      },
+      "dedupe": "unique event_id; authoritative accepted transition only; run terminal idempotent"
+    },
+    {
+      "name": "run_ended",
+      "status": "implemented",
+      "trigger": "RetrySettlement after successful final Commit",
+      "hook": {
+        "file": "D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/Campaign/CampaignRuntime.cs",
+        "symbol": "RetrySettlement after successful final Commit"
+      },
+      "fields": {
+        "outcome": "string",
+        "elapsed_ms": "number",
+        "mode_id": "string",
+        "stage_id": "string",
+        "score": "number",
+        "supplies_awarded": "number",
+        "parts_awarded": "number",
+        "end_reason": "string"
+      },
+      "dedupe": "unique event_id; authoritative accepted transition only; run terminal idempotent"
+    },
+    {
+      "name": "settlement_committed",
+      "status": "implemented",
+      "trigger": "RetrySettlement after successful final Commit",
+      "hook": {
+        "file": "D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/Campaign/CampaignRuntime.cs",
+        "symbol": "RetrySettlement after successful final Commit"
+      },
+      "fields": {
+        "mode_id": "string",
+        "stage_id": "string",
+        "outcome": "string",
+        "observed_here": "boolean",
+        "score": "number",
+        "supplies_awarded": "number",
+        "parts_awarded": "number",
+        "tickets_awarded": "number"
+      },
+      "dedupe": "unique event_id; authoritative accepted transition only; run terminal idempotent"
+    },
+    {
+      "name": "resource_committed",
+      "status": "implemented",
+      "trigger": "Commit after CampaignSave.Save returns true",
+      "hook": {
+        "file": "D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/Campaign/CampaignRuntime.cs",
+        "symbol": "Commit after CampaignSave.Save returns true"
+      },
+      "fields": {
+        "transaction_id": "string",
+        "resource_id": "string",
+        "before": "number",
+        "delta": "number",
+        "after": "number",
+        "mode_id": "string",
+        "stage_id": "string"
+      },
+      "dedupe": "unique event_id; authoritative accepted transition only; run terminal idempotent"
+    }
+  ],
+  "runtime_event_schemas": {
+    "session_started": {},
+    "session_ended": {
+      "dropped_events": "number",
+      "write_failures": "number"
+    },
+    "run_started": {
+      "mode_id": "string",
+      "stage_id": "string",
+      "difficulty_id": "string",
+      "previous_run_id": "string"
+    },
+    "run_ended": {
+      "outcome": "string",
+      "elapsed_ms": "number",
+      "mode_id": "string",
+      "stage_id": "string",
+      "score": "number",
+      "supplies_awarded": "number",
+      "parts_awarded": "number",
+      "end_reason": "string"
+    },
+    "settlement_committed": {
+      "mode_id": "string",
+      "stage_id": "string",
+      "outcome": "string",
+      "observed_here": "boolean",
+      "score": "number",
+      "supplies_awarded": "number",
+      "parts_awarded": "number",
+      "tickets_awarded": "number"
+    },
+    "resource_committed": {
+      "transaction_id": "string",
+      "resource_id": "string",
+      "before": "number",
+      "delta": "number",
+      "after": "number",
+      "mode_id": "string",
+      "stage_id": "string"
+    }
+  },
+  "metrics": [
+    {
+      "id": "observed_operation_win_rate",
+      "question": "출발을 관찰하고 정산한 전투의 승리 비율",
+      "source_events": [
+        "settlement_committed"
+      ],
+      "analysis_unit": "entity ID declared in calculation; no joined raw-row counts",
+      "filter": "default human/playtest; QA automation explicitly selected separately",
+      "numerator": "observed_here=true 및 win인 distinct run_id",
+      "denominator": "observed_here=true 및 win/loss인 distinct run_id; quit 제외",
+      "unit": "ratio_0_1",
+      "window": "explicit UTC [start,end): run-bound events use run-start cohort; runless preparation transactions use their own UTC timestamp; same-session monotonic wall time includes pause/background",
+      "empty": "ratio/mean/duration denominator 0 -> null; empty COUNT -> 0",
+      "limitations": [
+        "unresolved is not loss",
+        "association is not causal impact",
+        "QA is not human performance"
+      ],
+      "calculation": {
+        "kind": "ratio",
+        "numerator": {
+          "event": "settlement_committed",
+          "where": {
+            "params.observed_here": true,
+            "params.outcome": "win"
+          },
+          "distinct_by": [
+            "run_id"
+          ]
+        },
+        "denominator": {
+          "event": "settlement_committed",
+          "where": {
+            "params.observed_here": true,
+            "params.outcome": [
+              "win",
+              "loss"
+            ]
+          },
+          "distinct_by": [
+            "run_id"
+          ]
+        }
+      }
+    },
+    {
+      "id": "supplies_per_settlement",
+      "question": "저장 완료 정산당 실제 보급품 지급 평균",
+      "source_events": [
+        "settlement_committed"
+      ],
+      "analysis_unit": "entity ID declared in calculation; no joined raw-row counts",
+      "filter": "default human/playtest; QA automation explicitly selected separately",
+      "numerator": "저장 전후 supplies 실제 증가 합",
+      "denominator": "정산 이벤트 수; 이전 세션 미정산 복원 포함",
+      "unit": "supplies/settlement",
+      "window": "explicit UTC [start,end): run-bound events use run-start cohort; runless preparation transactions use their own UTC timestamp; same-session monotonic wall time includes pause/background",
+      "empty": "ratio/mean/duration denominator 0 -> null; empty COUNT -> 0",
+      "limitations": [
+        "unresolved is not loss",
+        "association is not causal impact",
+        "QA is not human performance"
+      ],
+      "calculation": {
+        "kind": "mean",
+        "event": "settlement_committed",
+        "field": "params.supplies_awarded"
+      }
+    },
+    {
+      "id": "parts_awarded",
+      "question": "정산으로 실제 지급한 부품 합",
+      "source_events": [
+        "settlement_committed"
+      ],
+      "analysis_unit": "entity ID declared in calculation; no joined raw-row counts",
+      "filter": "default human/playtest; QA automation explicitly selected separately",
+      "numerator": "parts_awarded 실제 합",
+      "denominator": "해당 없음: SUM",
+      "unit": "parts",
+      "window": "explicit UTC [start,end): run-bound events use run-start cohort; runless preparation transactions use their own UTC timestamp; same-session monotonic wall time includes pause/background",
+      "empty": "ratio/mean/duration denominator 0 -> null; empty COUNT -> 0",
+      "limitations": [
+        "unresolved is not loss",
+        "association is not causal impact",
+        "QA is not human performance"
+      ],
+      "calculation": {
+        "kind": "sum",
+        "event": "settlement_committed",
+        "field": "params.parts_awarded"
+      }
+    },
+    {
+      "id": "supplies_net_change",
+      "question": "성공적으로 저장한 보급품 순변화",
+      "source_events": [
+        "resource_committed"
+      ],
+      "analysis_unit": "entity ID declared in calculation; no joined raw-row counts",
+      "filter": "default human/playtest; QA automation explicitly selected separately",
+      "numerator": "resource_id=supplies 실제 signed delta 합",
+      "denominator": "해당 없음: SUM",
+      "unit": "supplies",
+      "window": "explicit UTC [start,end): run-bound events use run-start cohort; runless preparation transactions use their own UTC timestamp; same-session monotonic wall time includes pause/background",
+      "empty": "ratio/mean/duration denominator 0 -> null; empty COUNT -> 0",
+      "limitations": [
+        "unresolved is not loss",
+        "association is not causal impact",
+        "QA is not human performance"
+      ],
+      "calculation": {
+        "kind": "sum",
+        "event": "resource_committed",
+        "where": {
+          "params.resource_id": "supplies"
+        },
+        "field": "params.delta"
+      }
+    },
+    {
+      "id": "operation_duration_ms",
+      "question": "출발부터 저장 정산까지 관찰 시간 중앙값",
+      "source_events": [
+        "run_started",
+        "run_ended"
+      ],
+      "analysis_unit": "entity ID declared in calculation; no joined raw-row counts",
+      "filter": "default human/playtest; QA automation explicitly selected separately",
+      "numerator": "종결 monotonic_ms-시작 monotonic_ms; 정산 재시도 대기 포함",
+      "denominator": "같은 세션 관찰 작전 쌍 수",
+      "unit": "ms",
+      "window": "explicit UTC [start,end): run-bound events use run-start cohort; runless preparation transactions use their own UTC timestamp; same-session monotonic wall time includes pause/background",
+      "empty": "ratio/mean/duration denominator 0 -> null; empty COUNT -> 0",
+      "limitations": [
+        "unresolved is not loss",
+        "association is not causal impact",
+        "QA is not human performance"
+      ],
+      "calculation": {
+        "kind": "duration",
+        "start_event": "run_started",
+        "end_event": "run_ended",
+        "statistic": "median"
+      }
+    }
+  ],
+  "pivots": [
+    {
+      "id": "observed_operation_win_rate_by_mode",
+      "question": "출발을 관찰하고 정산한 전투의 승리 비율 by declared mode/build",
+      "source_metrics": [
+        "observed_operation_win_rate"
+      ],
+      "rows": [
+        "params.mode_id",
+        "params.stage_id"
+      ],
+      "columns": [
+        "build_id"
+      ],
+      "values": [
+        "observed_operation_win_rate"
+      ],
+      "filters": [
+        "human/playtest by default; QA explicit"
+      ]
+    },
+    {
+      "id": "supplies_per_settlement_by_mode",
+      "question": "저장 완료 정산당 실제 보급품 지급 평균 by declared mode/build",
+      "source_metrics": [
+        "supplies_per_settlement"
+      ],
+      "rows": [
+        "params.mode_id"
+      ],
+      "columns": [
+        "build_id"
+      ],
+      "values": [
+        "supplies_per_settlement"
+      ],
+      "filters": [
+        "human/playtest by default; QA explicit"
+      ]
+    },
+    {
+      "id": "parts_awarded_by_mode",
+      "question": "정산으로 실제 지급한 부품 합 by declared mode/build",
+      "source_metrics": [
+        "parts_awarded"
+      ],
+      "rows": [
+        "params.mode_id"
+      ],
+      "columns": [
+        "build_id"
+      ],
+      "values": [
+        "parts_awarded"
+      ],
+      "filters": [
+        "human/playtest by default; QA explicit"
+      ]
+    },
+    {
+      "id": "supplies_net_change_by_mode",
+      "question": "성공적으로 저장한 보급품 순변화 by declared mode/build",
+      "source_metrics": [
+        "supplies_net_change"
+      ],
+      "rows": [
+        "params.mode_id"
+      ],
+      "columns": [
+        "build_id"
+      ],
+      "values": [
+        "supplies_net_change"
+      ],
+      "filters": [
+        "human/playtest by default; QA explicit"
+      ]
+    },
+    {
+      "id": "operation_duration_ms_by_mode",
+      "question": "출발부터 저장 정산까지 관찰 시간 중앙값 by declared mode/build",
+      "source_metrics": [
+        "operation_duration_ms"
+      ],
+      "rows": [
+        "params.mode_id"
+      ],
+      "columns": [
+        "build_id"
+      ],
+      "values": [
+        "operation_duration_ms"
+      ],
+      "filters": [
+        "human/playtest by default; QA explicit"
+      ]
+    }
+  ],
+  "implementation_plan": [
+    "Reuse shared bounded local adapter; no network SDK",
+    "Collect accepted lifecycle/core action/result at source hooks",
+    "Compare isolated actual runtime JSONL with offline metric/pivot output",
+    "Document remaining offered-opportunity/economy instrumentation as proposed",
+    "Deliver existing supported build and verify exact runtime payload"
+  ],
+  "validation_cases": [
+    "shared adapter18 checks",
+    "Isolated actual Launch then failed save produces no terminal/settlement, RetrySettlement success produces exactly one",
+    "Saved supplies150 then accepted upgrade cost50 yields saved100; duplicate Complete does not duplicate terminal/reward; QA actor isolated"
+  ],
+  "limitations": [
+    "현재 5개 실제 지표이며 약점 명중률·스킬 기회 분모·전체 조각/강화 원장은 후속 제안이다.",
+    "기존 pendingRun 복원은 새 출발로 세지 않으며 observed_here=false 정산만 기록한다. 이전 세션의 포기 이유는 복원하지 않으므로 관찰 전투 승률에서 제외한다.",
+    "시간에는 정산 저장 재시도·일시정지가 포함되며 순수 전투 활성 시간이 아니다.",
+    "자원 원장은 supplies/parts/tickets 성공 저장 변화만 포함하며 초기·복원은 제외한다. 슬롯별 세부 강화/조각 변화는 별도 수집하지 않는다.",
+    "QA는 실제 캠페인 Launch/Complete/Commit 함수를 제어 호출한 검증이며 자연 전투 완주나 인간 성과 표본이 아니다.",
+    "이전 전달과 같이 별도 Windows QA 빌드만 제공하고 기존 최종 배포본은 갱신하지 않는다."
+  ],
+  "proposed_followups": [
+    "stage_win",
+    "confirmed_weakpoint_share",
+    "defense_failure_share",
+    "settlement_delivery"
+  ],
+  "runtime_vendor": [
+    {
+      "source": "C:/work/project-resume/tools/game-metrics/adapters/unity/GameMetrics.cs",
+      "destination": "Assets/Scripts/Metrics/GameMetrics.cs",
+      "version": "1.0.0-quota-sidecar",
+      "sha256": "7ee9f51094fdfce887eebcf31cc83454bca55890263e92dd5489f1ef35a0b33f"
+    },
+    {
+      "source": "C:/work/project-resume/tools/game-metrics/adapters/unity/UnityMetrics.cs",
+      "destination": "Assets/Scripts/Metrics/UnityMetrics.cs",
+      "version": "1.0.0-quota-sidecar",
+      "sha256": "e8a71be6f28cb17fe48b8255a1db65558be2006fb0cad1677c320d7a1b00a3b5"
+    }
+  ],
+  "verification": {
+    "qa_log": "D:/CodexBuilds/current/game-metrics-12-final-qa/telemetry/game-12/08bc30a7-244c-446b-939e-10d9f4b2612c.jsonl",
+    "pivots": "D:/CodexBuilds/current/game-metrics-12-final-qa/pivots",
+    "tests": "shared core18 + isolated actual campaign settlement PlayMode1/1; red-before-green confirmed",
+    "build": "Isolated Unity Windows QA build passed; full manifest of 132 runtime files; existing final unchanged",
+    "final_executable": "not_updated_existing_release_preserved",
+    "qa_executable": "D:/CodexBuilds/tasks/metrics-20261121/12/SquadVsMonster.exe",
+    "qa_executable_sha256": "f5f73d8616a2500e0fb0223d83774e2d7f6a74c1bbdad772f4fefc9bf5812036",
+    "runtime_manifest": "D:/CodexBuilds/tasks/metrics-20261121/12/metrics-runtime-manifest.json",
+    "assembly_sha256": "a5ae4e358c3c8e8043f83b6043acb675818ecc46ca8cf7d601232ee0b4e83a78"
+  },
+  "build_id": "metrics-12-20261121-v1"
+}

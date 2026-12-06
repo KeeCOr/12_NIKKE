@@ -25,42 +25,42 @@ MonoBehaviour:
   - id: HEAD
     hp: 600
     damageMult: 0.5
-    offset: {x: 1.5, y: 0.8}
-    size: {x: 1.2, y: 0.9}
+    offset: {x: -1.42, y: 2.24}
+    size: {x: 0.95, y: 1}
     activeOnStart: 1
   - id: CHEST
     hp: 1200
     damageMult: 0.35
-    offset: {x: 0, y: 0}
-    size: {x: 2.2, y: 1.5}
+    offset: {x: -0.94, y: 0.77}
+    size: {x: 2.1, y: 1.6}
     activeOnStart: 1
   - id: ARM_L
     hp: 400
     damageMult: 0.55
-    offset: {x: -2.2, y: 0.3}
+    offset: {x: -3.54, y: 0.35}
     size: {x: 1, y: 1.4}
     activeOnStart: 1
   - id: ARM_R
     hp: 400
     damageMult: 0.55
-    offset: {x: 2.2, y: 0.3}
+    offset: {x: 2.55, y: 1.06}
     size: {x: 1, y: 1.4}
     activeOnStart: 1
   - id: LEG_L
     hp: 350
     damageMult: 0.45
-    offset: {x: -1.5, y: -0.9}
+    offset: {x: -2.83, y: -0.94}
     size: {x: 0.9, y: 1}
     activeOnStart: 1
   - id: LEG_R
     hp: 350
     damageMult: 0.45
-    offset: {x: 1.5, y: -0.9}
+    offset: {x: 2.48, y: -0.94}
     size: {x: 0.9, y: 1}
     activeOnStart: 1
   - id: CORE
     hp: 800
     damageMult: 3
-    offset: {x: 0, y: 0}
+    offset: {x: -0.94, y: 0.77}
     size: {x: 1, y: 0.9}
     activeOnStart: 0

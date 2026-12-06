@@ -24,24 +24,27 @@ public class AudioManager : MonoBehaviour {
     void OnEnable() {
         GameEvents.OnFireBullet     += HandleFireBullet;
         GameEvents.OnReloadComplete += HandleReloadComplete;
+        GameEvents.OnBombActivated  += HandleBombActivated;
         GameEvents.OnBossAttack     += HandleBossAttack;
         GameEvents.OnBossEnraged    += HandleBossEnraged;
-        GameEvents.OnBossDefeated   += HandleBossDefeated;
+        GameEvents.OnGameEnded      += HandleGameEnded;
     }
 
     void OnDisable() {
         GameEvents.OnFireBullet     -= HandleFireBullet;
         GameEvents.OnReloadComplete -= HandleReloadComplete;
+        GameEvents.OnBombActivated  -= HandleBombActivated;
         GameEvents.OnBossAttack     -= HandleBossAttack;
         GameEvents.OnBossEnraged    -= HandleBossEnraged;
-        GameEvents.OnBossDefeated   -= HandleBossDefeated;
+        GameEvents.OnGameEnded      -= HandleGameEnded;
     }
 
-    private void HandleFireBullet(BulletData _)  => PlaySfx(sfxGunshot, RuntimeAudioDirector.CueActionPrimary);
-    private void HandleReloadComplete(string _)  => PlaySfx(sfxReload, RuntimeAudioDirector.CueTransition);
-    private void HandleBossAttack()              => PlaySfx(sfxBossAttack, RuntimeAudioDirector.CueDangerWarning);
-    private void HandleBossEnraged()             => PlaySfx(sfxBossEnrage, RuntimeAudioDirector.CueDangerWarning);
-    private void HandleBossDefeated()            => PlaySfx(sfxWin, RuntimeAudioDirector.CueResultSuccess);
+    private void HandleFireBullet(BulletData _)  => PlaySfx(sfxGunshot, RuntimeAudioDirector.CueGunshot);
+    private void HandleReloadComplete(string _)  => PlaySfx(sfxReload, RuntimeAudioDirector.CueReload);
+    private void HandleBombActivated(Vector2 _)  => PlaySfx(sfxExplosion, RuntimeAudioDirector.CueExplosion);
+    private void HandleBossAttack()              => PlaySfx(sfxBossAttack, RuntimeAudioDirector.CueBossAttack);
+    private void HandleBossEnraged()             => PlaySfx(sfxBossEnrage, RuntimeAudioDirector.CueBossEnrage);
+    private void HandleGameEnded(bool isWin)     => PlaySfx(isWin ? sfxWin : sfxLose, isWin ? RuntimeAudioDirector.CueVictory : RuntimeAudioDirector.CueDefeat);
 
     private void PlaySfx(AudioClip clip, string fallbackCue) {
         if (clip != null && sfxSource != null) sfxSource.PlayOneShot(clip);

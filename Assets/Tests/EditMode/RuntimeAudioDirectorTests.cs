@@ -1,4 +1,5 @@
 using NUnit.Framework;
+using UnityEngine;
 
 public class RuntimeAudioDirectorTests
 {
@@ -14,4 +15,20 @@ public class RuntimeAudioDirectorTests
     [Test] public void ResolveCueName_DangerWarning_CaseInsensitiveWithWhitespace() { Assert.AreEqual(RuntimeAudioDirector.CueDangerWarning, RuntimeAudioDirector.ResolveCueName("  " + RuntimeAudioDirector.CueDangerWarning.ToUpperInvariant() + "  ")); }
     [Test] public void ResolveCueName_TransitionExactMatch_ReturnsCue() { Assert.AreEqual(RuntimeAudioDirector.CueTransition, RuntimeAudioDirector.ResolveCueName(RuntimeAudioDirector.CueTransition)); }
     [Test] public void ResolveCueName_ResultSuccessAndFailure_ReturnCorrectCues() { Assert.AreEqual(RuntimeAudioDirector.CueResultSuccess, RuntimeAudioDirector.ResolveCueName(RuntimeAudioDirector.CueResultSuccess)); Assert.AreEqual(RuntimeAudioDirector.CueResultFailure, RuntimeAudioDirector.ResolveCueName(RuntimeAudioDirector.CueResultFailure)); }
+    [TestCase("sfx_gunshot")]
+    [TestCase("sfx_reload")]
+    [TestCase("sfx_explosion")]
+    [TestCase("sfx_boss_attack")]
+    [TestCase("sfx_boss_enrage")]
+    [TestCase("sfx_victory")]
+    [TestCase("sfx_defeat")]
+    public void ResolveCueName_EventSpecificSfx_ReturnsKnownCue(string cueName) { Assert.AreEqual(cueName, RuntimeAudioDirector.ResolveCueName(cueName)); }
+    [TestCase("sfx_gunshot")]
+    [TestCase("sfx_reload")]
+    [TestCase("sfx_explosion")]
+    [TestCase("sfx_boss_attack")]
+    [TestCase("sfx_boss_enrage")]
+    [TestCase("sfx_victory")]
+    [TestCase("sfx_defeat")]
+    public void EventSpecificSfx_ExistsInResources(string cueName) { Assert.IsNotNull(Resources.Load<AudioClip>("Audio/generated/" + cueName)); }
 }

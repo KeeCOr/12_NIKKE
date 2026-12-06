@@ -89,6 +89,8 @@ public class WaveSystem : MonoBehaviour {
 
     private void Spawn(PhaseParams p) {
         int count = Random.Range(p.countMin, p.countMax + 1);
+        if (CampaignRuntime.Active && CampaignRuntime.Mode == "campaign" && CampaignRuntime.StageIndex == 1)
+            count = Mathf.CeilToInt(count * 1.25f);
         for (int i = 0; i < count; i++) {
             var type = WeightedRandom(p);
             Vector2 pos = RandomSpawnPoint(out int laneIndex);

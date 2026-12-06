@@ -65,6 +65,7 @@ public class BossWeakspot : MonoBehaviour {
         bullet.Consume();
         // Bonus damage delivered directly to boss HP (bypasses part armor)
         Boss.ApplyWeakspotBonus(bullet.Damage * DamageMult, transform.position);
+        if (bullet.Damage > 0f) GameEvents.RaiseConfirmedCombatHit(bullet.OwnerId);
         VFXSystem.Instance?.ShowPartBreak(transform.position);
         Expire();
     }

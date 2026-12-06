@@ -24,7 +24,15 @@ public class GameManager : MonoBehaviour {
         DontDestroyOnLoad(gameObject);
     }
 
-    void Start() {
+    void Start() => ResetRunState();
+
+    // The manager survives the result scene; every new Game scene needs fresh run state.
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode) {
+        if (scene.name == "Lobby") { StopAllCoroutines(); _endingGame = false; }
+        if (scene.name == "Game") ResetRunState();
+    }
+
+    private void ResetRunState() {
         State            = GameState.Playing;
         _deadMemberCount = 0;
         _reloadingCount  = 0;
@@ -40,6 +48,7 @@ public class GameManager : MonoBehaviour {
     }
 
     void OnEnable() {
+        SceneManager.sceneLoaded += HandleSceneLoaded;
         GameEvents.OnBossDefeated += HandleBossDefeated;
         GameEvents.OnMemberDied   += HandleMemberDied;
         GameEvents.OnBossHpChanged += HandleBossHpChanged;
@@ -49,6 +58,7 @@ public class GameManager : MonoBehaviour {
     }
 
     void OnDisable() {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
         GameEvents.OnBossDefeated -= HandleBossDefeated;
         GameEvents.OnMemberDied   -= HandleMemberDied;
         GameEvents.OnBossHpChanged -= HandleBossHpChanged;
@@ -69,7 +79,13 @@ public class GameManager : MonoBehaviour {
 
     private void HandleBossDefeated() {
         if (State != GameState.Playing || _endingGame) return;
+        if (CampaignRuntime.Active && (CampaignRuntime.Mode == "defense" || CampaignRuntime.Mode == "parts")) return;
         StartCoroutine(EndGame(GameState.Win, 0.8f));
+    }
+
+    public void CompleteObjective(bool won) {
+        if (State != GameState.Playing || _endingGame) return;
+        StartCoroutine(EndGame(won ? GameState.Win : GameState.Lose, .8f));
     }
 
     private void HandleMemberDied(string _) {
@@ -103,6 +119,10 @@ public class GameManager : MonoBehaviour {
         _endingGame = true;
         State = result;
         LastWaveResultSummary = CombatAdvisorLogic.GetWaveResultSummary(result == GameState.Win, _bossHpRatio, _wallHpRatio, _deadMemberCount, _reloadingCount);
+        if (CampaignRuntime.Active) {
+            var hud = FindObjectOfType<CampaignBattleHUD>();
+            CampaignRuntime.Instance.Complete(result == GameState.Win, hud != null ? hud.Score : 0);
+        }
         GameEvents.RaiseGameEnded(result == GameState.Win);
         yield return new WaitForSeconds(delay);
         if (!string.IsNullOrEmpty(resultSceneName) && Application.CanStreamedLevelBeLoaded(resultSceneName)) {

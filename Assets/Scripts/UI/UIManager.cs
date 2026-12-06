@@ -16,8 +16,20 @@ public class UIManager : MonoBehaviour {
     private System.Action<string, float>[]    _reloadProgressHandlers;
     private System.Action<string>[]           _reloadCompleteHandlers;
     private System.Action<string>[]           _memberDiedHandlers;
+    private bool _bound;
+    public void BindRuntime(SquadMemberConfigSO[] configs) { OnDisable(); squadConfigs = configs; OnEnable(); }
+
+    void Start() {
+        BattleHudCompactLayout.Ensure();
+        // Awake initializes stage-scaled HP before UI subscriptions exist.
+        // Show that value even while the initial preparation pauses the first hit.
+        var boss = FindObjectOfType<BossController>();
+        if (boss != null && bossHpBar != null) bossHpBar.OnBossHpChanged(boss.Hp, boss.MaxHp);
+    }
 
     void OnEnable() {
+        if (_bound) return;
+        _bound = true;
         GameEvents.OnGameEnded += ShowEndOverlay;
         if (combatAdvisor == null) combatAdvisor = FindObjectOfType<CombatAdvisorUI>();
         if (combatAdvisor != null) combatAdvisor.BindSquadComposition(squadConfigs);
@@ -42,6 +54,7 @@ public class UIManager : MonoBehaviour {
             if (squadConfigs[i] == null) continue;
             int    idx      = i;
             string memberId = squadConfigs[i].id;
+            if(ammoDisplays[idx]!=null)ammoDisplays[idx].Refresh(squadConfigs[i].weapon.magazineSize,squadConfigs[i].weapon.magazineSize);
 
             _ammoHandlers[idx]           = (id, cur, max) => { if (id == memberId && ammoDisplays[idx] != null) ammoDisplays[idx].Refresh(cur, max); };
             _reloadStartHandlers[idx]    = id =>             { if (id == memberId && squadHpBars[idx] != null)  squadHpBars[idx].ShowReload(0f); };
@@ -66,7 +79,7 @@ public class UIManager : MonoBehaviour {
         }
         if (endOverlayText != null) {
             endOverlayText.gameObject.SetActive(true);
-            endOverlayText.text  = isWin ? "VICTORY!" : "DEFEAT...";
+            endOverlayText.text  = isWin ? "승리!" : "패배";
             endOverlayText.color = isWin
                 ? new Color(1.0f, 0.92f, 0.20f)
                 : new Color(1.0f, 0.32f, 0.28f);
@@ -74,6 +87,7 @@ public class UIManager : MonoBehaviour {
     }
 
     void OnDisable() {
+        _bound = false;
         GameEvents.OnGameEnded -= ShowEndOverlay;
         if (bossHpBar != null) {
             GameEvents.OnBossHpChanged       -= bossHpBar.OnBossHpChanged;

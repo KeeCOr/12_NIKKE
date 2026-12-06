@@ -1,0 +1,2 @@
+using System;using System.Linq;using UnityEditor;using UnityEditor.Build.Reporting;
+public static class ReleaseQaBuild {public static void Run(){var a=Environment.GetCommandLineArgs();var i=Array.IndexOf(a,"-outputPath");if(i<0)throw new ArgumentException("outputPath");var result=BuildPipeline.BuildPlayer(EditorBuildSettings.scenes.Where(x=>x.enabled).Select(x=>x.path).ToArray(),a[i+1],BuildTarget.StandaloneWindows64,BuildOptions.None);if(result.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed");}}

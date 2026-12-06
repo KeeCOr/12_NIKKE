@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 // VFXSystem and DamageNumberSystem referenced by name (same assembly)
@@ -15,6 +15,14 @@ public class BossController : MonoBehaviour {
     public bool      IsEnraged { get; private set; }
     public float     Hp        { get; private set; }
     public float     MaxHp     { get; private set; }
+    public float AttackWindup01 { get; private set; }
+    public Vector3 PresentationOffset => bodyRenderer != null ? bodyRenderer.transform.localPosition : Vector3.zero;
+    public Vector3 CombatAnchor => _parts.TryGetValue("CHEST", out var chest)
+        ? chest.transform.position : transform.TransformPoint(PresentationOffset);
+    // Sprite canvas has a small transparent border; the lower silhouette is the ground reference.
+    public Vector3 GroundContact => bodyRenderer != null
+        ? new Vector3(bodyRenderer.bounds.center.x, bodyRenderer.bounds.min.y + bodyRenderer.bounds.size.y * .08f, 0)
+        : transform.position;
 
     private readonly Dictionary<string, BossPartController> _parts = new();
     private float _attackTimer;
@@ -25,6 +33,7 @@ public class BossController : MonoBehaviour {
     private TerrainManager _terrain;
     private CameraShaker   _cameraShaker;
     private BossWeakspot   _activeWeakspot;
+    private BossConfigSO _runConfig;
 
     private static readonly string[] _legIds  = { "LEG_L", "LEG_R" };
     private static readonly string[] _armIds  = { "ARM_L", "ARM_R" };
@@ -44,12 +53,12 @@ public class BossController : MonoBehaviour {
     }
 
     private static Color PartBaseColor(string id) => id switch {
-        "HEAD"  => new Color(1.0f, 0.85f, 0.10f, 0.55f),
-        "CHEST" => new Color(1.0f, 0.30f, 0.10f, 0.50f),
-        "ARM_L" => new Color(0.25f, 0.55f, 1.0f, 0.45f),
-        "ARM_R" => new Color(0.25f, 0.55f, 1.0f, 0.45f),
-        "LEG_L" => new Color(0.25f, 0.90f, 0.40f, 0.45f),
-        "LEG_R" => new Color(0.25f, 0.90f, 0.40f, 0.45f),
+        "HEAD"  => new Color(1.0f, 0.85f, 0.10f, 0.025f),
+        "CHEST" => new Color(1.0f, 0.30f, 0.10f, 0.025f),
+        "ARM_L" => new Color(0.25f, 0.55f, 1.0f, 0.025f),
+        "ARM_R" => new Color(0.25f, 0.55f, 1.0f, 0.025f),
+        "LEG_L" => new Color(0.25f, 0.90f, 0.40f, 0.025f),
+        "LEG_R" => new Color(0.25f, 0.90f, 0.40f, 0.025f),
         "CORE"  => new Color(1.0f, 0.20f, 0.90f, 0.00f),  // invisible until activated
         _       => new Color(1f, 1f, 1f, 0.35f),
     };
@@ -61,10 +70,19 @@ public class BossController : MonoBehaviour {
             return;
         }
 
+        if (CampaignRuntime.Active) {
+            _runConfig = ScriptableObject.CreateInstance<BossConfigSO>();
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(config), _runConfig);
+            config = _runConfig;
+            float scale = CampaignRuntime.Mode == "campaign" ? new[] { 1f, 1.1f, 1.3f }[CampaignRuntime.StageIndex] : 1f;
+            config.maxHp = Mathf.RoundToInt(config.maxHp * scale);
+            foreach (var part in config.parts) part.hp = Mathf.RoundToInt(part.hp * scale);
+        }
         MaxHp = config.maxHp;
         Hp    = MaxHp;
         _attackTimer = config.attackInterval;
         transform.position = new Vector3(GameConfig.BOSS_START_X, GameConfig.BOSS_Y, 0f);
+        UpdatePerspectiveScale();
 
         Sprite sp = SharedSprite();
         foreach (var partCfg in config.parts) {
@@ -102,6 +120,7 @@ public class BossController : MonoBehaviour {
     void OnDisable() => GameEvents.OnWallDestroyed -= HandleWallDestroyed;
 
     void OnDestroy() {
+        if (_runConfig != null) Destroy(_runConfig);
         GameEvents.OnBossPartDestroyed -= OnPartDestroyed;
         GameEvents.OnBossPartBreak     -= OnPartBreak;
     }
@@ -109,6 +128,7 @@ public class BossController : MonoBehaviour {
     private void HandleWallDestroyed() => _wallDestroyed = true;
 
     void Update() {
+        AttackWindup01=0;
         if (!IsAlive) return;
         float dt = Time.deltaTime;
 
@@ -116,8 +136,6 @@ public class BossController : MonoBehaviour {
 
         if (_stunTimer > 0f) { _stunTimer -= dt; return; }
         if (_stunCooldown > 0f) _stunCooldown -= dt;
-
-        UpdatePerspectiveScale();
 
         if (State == BossState.Walking || State == BossState.Enraged) {
             var obstacle = _terrain?.GetRoadBlockAhead(transform.position.x);
@@ -135,6 +153,9 @@ public class BossController : MonoBehaviour {
             }
         }
 
+        // Fit the same frame's new position, rather than catching up one frame after movement.
+        UpdatePerspectiveScale();
+
         // Defense breach triggers when boss crosses the defense line after wall falls
         if (transform.position.x < GameConfig.DEFENSE_LINE && IsAlive) {
             IsAlive = false;
@@ -142,24 +163,26 @@ public class BossController : MonoBehaviour {
             return;
         }
 
-        if (IsEnraged) {
+        if (CanEmitShockwave) {
             _shockwaveTimer -= dt;
             if (_shockwaveTimer <= 0f) {
                 _shockwaveTimer = config.shockwaveInterval;
-                VFXSystem.Instance?.ShowShockwave(transform.position);
-                GameEvents.RaiseBossShockwave(transform.position, config.shockwaveDamage);
+                VFXSystem.Instance?.ShowShockwave(CombatAnchor);
+                GameEvents.RaiseBossShockwave(CombatAnchor, config.shockwaveDamage);
             }
         }
     }
 
     // Move one frame along the start→stop diagonal, extrapolating past stopX when wall falls.
-    // A dual-sine oscillation is added to Y so bullets must track the boss rather than fire blindly.
+    // Keep the root on the ground plane; sprite walking motion is handled by presentation.
     private void AdvanceAlongDiagonal(float dt) {
-        float newX = transform.position.x - EffectiveSpeed * dt;
-        float t    = Mathf.InverseLerp(GameConfig.BOSS_START_X, GameConfig.BOSS_STOP_X, newX);
+        float newX = transform.position.x - EffectiveSpeed * BattlefieldPerspective.SpeedAt(transform.position) * dt;
+        float t    = (GameConfig.BOSS_START_X - newX) / (GameConfig.BOSS_START_X - GameConfig.BOSS_STOP_X);
         float newY = Mathf.LerpUnclamped(GameConfig.BOSS_START_Y, GameConfig.BOSS_STOP_Y, t);
-        newY += Mathf.Sin(Time.time * 2.3f) * 0.18f + Mathf.Sin(Time.time * 0.7f) * 0.10f;
-        transform.position = new Vector3(newX, newY, transform.position.z);
+        Vector2 destination = new Vector2(newX, newY);
+        var obstacle = _terrain != null ? _terrain.GetBlockingStructure(transform.position, destination, out destination) : null;
+        transform.position = new Vector3(destination.x, destination.y, transform.position.z);
+        if (obstacle.HasValue) AttackObstacle(dt, obstacle.Value);
     }
 
     private float EffectiveSpeed {
@@ -186,7 +209,9 @@ public class BossController : MonoBehaviour {
 
     private void AttackWall(float dt) {
         _attackTimer -= dt;
+        AttackWindup01=Mathf.Clamp01(1f-_attackTimer/.65f);
         if (_attackTimer <= 0f) {
+            AttackWindup01=0;
             _attackTimer = EffectiveAttackInterval;
             _terrain?.BossDamageWall(config.attackDamageWall);
             GameEvents.RaiseBossAttack();
@@ -196,9 +221,12 @@ public class BossController : MonoBehaviour {
 
     private void AttackObstacle(float dt, TerrainBlock block) {
         _attackTimer -= dt;
+        AttackWindup01=Mathf.Clamp01(1f-_attackTimer/.65f);
         if (_attackTimer <= 0f) {
+            AttackWindup01=0;
             _attackTimer = EffectiveAttackInterval;
-            _terrain?.BossSmashBlock(block, config.attackDamageWall * 0.75f);
+            if (block.isBarricade) _terrain?.MinionDamage(block.position, config.attackDamageWall * .75f);
+            else _terrain?.BossSmashBlock(block, config.attackDamageWall * .75f);
             GameEvents.RaiseBossAttack();
             _cameraShaker?.Shake(0.13f, 0.006f);
         }
@@ -242,7 +270,7 @@ public class BossController : MonoBehaviour {
         }
 
         part.TakeDamage(finalDmg);
-        Hp = Mathf.Max(0f, Hp - finalDmg);
+        Hp = Mathf.Max(CampaignRuntime.Active && CampaignRuntime.Mode == "parts" ? 1f : 0f, Hp - finalDmg);
         GameEvents.RaiseBossHpChanged(Hp, MaxHp);
         PublishPartHudState();
 
@@ -281,13 +309,13 @@ public class BossController : MonoBehaviour {
 
         float ox = Random.Range(-0.8f, 0.8f);
         float oy = Random.Range(-0.6f, 0.6f);
-        var worldPos = transform.position + new Vector3(ox, oy, -0.15f);
+        var worldPos = CombatAnchor + new Vector3(ox, oy, -0.15f);
         _activeWeakspot = BossWeakspot.Spawn(this, worldPos);
     }
 
     public void ApplyWeakspotBonus(float bonusDmg, Vector3 pos) {
         if (!IsAlive) return;
-        Hp = Mathf.Max(0f, Hp - bonusDmg);
+        Hp = Mathf.Max(CampaignRuntime.Active && CampaignRuntime.Mode == "parts" ? 1f : 0f, Hp - bonusDmg);
         GameEvents.RaiseBossHpChanged(Hp, MaxHp);
         PublishPartHudState();
         DamageNumberSystem.Instance?.Show(bonusDmg, true, pos + Vector3.up * 0.5f);
@@ -297,17 +325,25 @@ public class BossController : MonoBehaviour {
 
     // Perspective scale: boss appears smaller when far (high X) and larger when close (low X)
     private void UpdatePerspectiveScale() {
-        float t = Mathf.Clamp01(
-            (GameConfig.BOSS_START_X - transform.position.x) /
-            (GameConfig.BOSS_START_X - GameConfig.BOSS_STOP_X));
-        float s = Mathf.Lerp(0.55f, 1.0f, t);
+        float t = BattlefieldPerspective.Depth01(transform.position);
+        float s = 1.95f * BattlefieldPerspective.ScaleAt(transform.position);
         transform.localScale = new Vector3(s, s, 1f);
+        // The large silhouette keeps looming from the right instead of swallowing the squad.
+        // Art and real aiming colliders share the same offset; map progression remains on root X.
+        var offset = new Vector3(2.6f * t, 1.1f * t, 0);
+        if (bodyRenderer != null) {
+            bodyRenderer.transform.localPosition = offset;
+            bodyRenderer.sortingOrder = Mathf.Min(8, BattlefieldPerspective.OrderAt(GroundContact));
+        }
+        if (config.parts != null) foreach (var cfg in config.parts)
+            if (_parts.TryGetValue(cfg.id, out var part))
+                part.transform.localPosition = new Vector3(cfg.offset.x, cfg.offset.y, -.1f) + offset;
     }
 
     private void OnPartBreak(string partId, Vector3 pos) {
         if (!IsAlive) return;
         const float bonusDmg = 100f;
-        Hp = Mathf.Max(0f, Hp - bonusDmg);
+        Hp = Mathf.Max(CampaignRuntime.Active && CampaignRuntime.Mode == "parts" ? 1f : 0f, Hp - bonusDmg);
         GameEvents.RaiseBossHpChanged(Hp, MaxHp);
         PublishPartHudState();
         VFXSystem.Instance?.ShowPartBreak(pos);
@@ -366,6 +402,8 @@ public class BossController : MonoBehaviour {
     }
     public BossPartController GetPart(string id) =>
         _parts.TryGetValue(id, out var p) ? p : null;
+
+    public bool CanEmitShockwave => IsEnraged && !(GetPart("HEAD")?.IsDestroyed ?? false);
 
     public bool MeetsEnrageCondition() {
         bool headDestroyed = _parts.TryGetValue("HEAD", out var h) && h.IsDestroyed;

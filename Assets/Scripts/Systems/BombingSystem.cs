@@ -29,6 +29,7 @@ public class BombingSystem : MonoBehaviour {
     public void Activate(Vector2 position) {
         if (!IsReady) return;
         _timer = cooldown;
+        GameEvents.RaiseBombActivated(position);
 
         var hits = Physics2D.OverlapCircleAll(position, radius);
         foreach (var h in hits) {

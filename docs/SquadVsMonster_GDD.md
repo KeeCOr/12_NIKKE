@@ -1,5 +1,34 @@
 # SquadVsMonster
 
+<!-- PORTFOLIO-GDD-20261104:START -->
+## 2026-11-04 구현 대조 및 GDD 현행화
+
+- **현재 제품 정의**: 고정5인 분대의 약점 조준·재장전·엄호 역할을 읽으며 보스를 공략하는 Unity전투 프로토타입.
+- **핵심 경험 / 흐름**: 5인 역할/HUD확인 → 보스부위 조준·잡몹엄호 → 출현압박/재장전 대응 → 승패병목 회고 → 재시도.
+- **이번 확인 소스**: D:\CodexBuilds\workspaces\12_NIKKE-matchup
+- **소스 버전**: 1.7.1
+- **확인 시 Git 기준**: codex/squad-matchup-20261104 / e3ec959dd8060f2791774204cd5f3fd325a77004
+- **현재 작업 상태**: 커밋되지 않은 변경 있음. 완료·원격 반영과 구분한다.
+- **이번 검증 범위**: 2026-11-04 문서·선택 소스·Git 메타데이터 읽기 확인. 제품 테스트·빌드 재실행 없음. 과거 PASS 날짜를 오늘로 갱신하지 않음.
+- **구현 / 문서 근거 [previous_task_directly_verified]**: v1.7.1 preview는 master467574f를 보존하고 복원33c6e15의4역할 라벨만 제한 이식한 작업본이다.
+- **근거 파일**: D:/CodexBuilds/workspaces/12_NIKKE-matchup/docs/SquadVsMonster_GDD.md
+- **구현 / 문서 근거 [source_read_confirmed]**: 현재5명 고정배치이며 새편성메뉴를 만들지 않았다. HUD첫줄4라벨/둘째줄우선행동, 전사·분노·결과경고 우선.
+- **근거 파일**: D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/UI/CombatAdvisorUI.cs
+- **구현 / 문서 근거 [source_read_confirmed]**: WaveSystem실제출현수/간격에서5초선행예고, 실제splashRadius와생존여부로엄호역할추천, 전사뒤예고재계산.
+- **근거 파일**: D:/CodexBuilds/workspaces/12_NIKKE-matchup/Assets/Scripts/Systems/WaveSystem.cs
+- **구현 / 문서 근거 [task_context_pending_design]**: 아트/UI 레퍼런스 후속작업은 사용자시안검토선호에 따라 HTML시안검토 단계이며 게임코드/씬에 구현한 상태가 아니다.
+- **근거 파일**: D:/CodexBuilds/workspaces/12_NIKKE-matchup/docs/SquadVsMonster_GDD.md
+- **이전 검증 기록 (이번 재실행 아님)**: 2026-11-04 Unity2022.3.62f3 EditMode62/62, Windowsnativebuild성공. 증거 D:/CodexBuilds/tasks/12-matchup-20261104/editmode-verified.xml 및result.json. 감사중재실행없음.
+- **이전 검증 기록 (이번 재실행 아님)**: 동일날부모가1280x720 실제초기화면2행HUD비겹침확인.
+- **미완료 / 제한**: CUA창소실/foregroundPID오류로조준·결과·재시작E2E부분검증. 정상종료로그/예외없으나원인미확정.
+- **미완료 / 제한**: 후속UI시안은승인전이며구현완료로합치지않는다.
+- **다음 행동**: 사용자시안검토를반영한뒤HUD-only수정범위를정하고안정적네이티브입력검증경로를확보한다.
+- **UI 시안 상태**: 2026-11-04 레이아웃은 비교 시안 단계. 사용자 방향 조정 전이며 해당 시안의 게임 코드 반영 완료를 뜻하지 않는다.
+
+<!-- PORTFOLIO-GDD-20261104:END -->
+
+
+
 - 문서 유형: 게임 디자인 문서(GDD)
 - 문서 버전: 2.0
 - 최신화: 2026-11-04 (KST)
@@ -149,7 +178,7 @@
 | 지형(방벽/바리케이드3/도로블록3) 3단계 손상 시각화 | `Assets/Scripts/Systems/TerrainManager.cs` |
 | 폭격 스킬(쿨다운 20초, 반경 1.5, 데미지 300) | `Assets/Scripts/Systems/BombingSystem.cs` |
 | 시각 피드백(데미지 숫자, 히트 플래시, 카메라 흔들림, VFX) | `DamageNumber.cs`, `HitFlash.cs`, `CameraShaker.cs`, `VFXSystem.cs`, `DamageNumberSystem.cs` |
-| 오디오(BGM 1 + SFX 6종, 결정론적 피치, 볼륨/음소거 저장) | `Assets/Scripts/Audio/RuntimeAudioDirector.cs`, `RuntimeAudioDirectorTests.cs` |
+| 오디오(BGM 1 + 범용 SFX 6종 + 이벤트 SFX 7종, 결정론적 피치, 볼륨/음소거 저장) | `Assets/Scripts/Audio/RuntimeAudioDirector.cs`, `Assets/Scripts/Audio/AudioManager.cs`, `RuntimeAudioDirectorTests.cs` |
 | EditMode 테스트 9종 | `Assets/Tests/EditMode/*.cs` (AimController, WavePhase, TerrainTargeting, SquadLayoutAndRange, EventBus, BossDamage, BossHudScene, CombatAdvisorLogic, RuntimeAudioDirector) |
 
 ### 계획됨 (설계 문서 존재, 코드 미가동)
@@ -179,7 +208,7 @@
   4. 성공(Victory) — `GetWaveResultSummary(isWin: true, ...)` 두 분기(비용 있는 승리/약점 유지 승리)
   5. 실패(Defeat) — 3개 세부 분기(생존 붕괴/화력 부족/타이밍 실패)로 다시 나뉘는 실패 상태
 - **접근성**: 자막, 색맹 모드, 키 재배치 등 접근성 전용 기능은 코드에서 확인되지 않음 — **미검증(사실상 미구현으로 추정)**.
-- **오디오비주얼**: BGM 1곡(루프) + SFX 6종(ui_click/action_primary/danger_warning/transition/result_success/result_failure), 결정론적 피치 스텝(7단계, 0.97~1.03), 위험/결과 SFX 재생 시 BGM 덕킹(0.7초, 50% 볼륨) 구현 **[사실, `RuntimeAudioDirector.cs`]**. 시각 피드백은 데미지 숫자, 히트 플래시, 카메라 흔들림, VFX, 지형 3단계 스프라이트 전환으로 구성됨 **[사실]**.
+- **오디오비주얼**: BGM 1곡(루프) + 범용 SFX 6종(ui_click/action_primary/danger_warning/transition/result_success/result_failure) + 이벤트 SFX 7종(발사/재장전 완료/공습/보스 공격/분노/승리/패배), 결정론적 피치 스텝(7단계, 0.97~1.03), 위험·공습·보스·결과 SFX 재생 시 BGM 덕킹(0.7초, 50% 볼륨) 구현 **[사실, `RuntimeAudioDirector.cs`, `AudioManager.cs`]**. 시각 피드백은 데미지 숫자, 히트 플래시, 카메라 흔들림, VFX, 지형 3단계 스프라이트 전환으로 구성됨 **[사실]**.
 
 ## 13. 알려진 리스크
 
@@ -220,7 +249,7 @@
 | 승패 조건 로직 | `C:\Development\12_NIKKE\Assets\Scripts\Core\GameManager.cs` |
 | 지형(방벽/바리케이드3/도로블록3) HP 및 3단계 손상 표현 | `C:\Development\12_NIKKE\Assets\Scripts\Systems\TerrainManager.cs` |
 | 폭격 스킬 수치(데미지 300, 반경 1.5, 쿨다운 20초) | `C:\Development\12_NIKKE\Assets\Scripts\Systems\BombingSystem.cs` |
-| 오디오(BGM 1 + SFX 6종, 덕킹, 결정론적 피치) | `C:\Development\12_NIKKE\Assets\Scripts\Audio\RuntimeAudioDirector.cs` |
+| 오디오(BGM 1 + 범용 SFX 6종 + 이벤트 SFX 7종, 덕킹, 결정론적 피치) | `Assets\Scripts\Audio\RuntimeAudioDirector.cs`, `Assets\Scripts\Audio\AudioManager.cs`, `docs\audio\EVENT_SFX_20261203.md` |
 | 로그라이크 업그레이드 설계(미가동) | `C:\Development\12_NIKKE\docs\specs\2026-04-22-roguelike-upgrade-design.md` |
 | 업그레이드 카드 16개 애셋 존재, 실행 코드 미연결 | `C:\Development\12_NIKKE\Assets\Configs\UpgradeCard_*.asset` (16개), `C:\Development\12_NIKKE\Assets\Scripts\Config\UpgradeCardSO.cs`, `Assets\Scripts` 전체 검색 결과 `RunState`/`StageManager`/`UpgradeUI`/`DeploymentUI` 0건 |
 | EditMode 테스트 9종 목록 | `C:\Development\12_NIKKE\Assets\Tests\EditMode\*.cs` |
@@ -233,3 +262,67 @@
 - 입력을 이어가기 전에 CUA가 창 소실/foreground PID 오류를 반복 보고했다. 셸 Wait-Process 및 CUA 직접 실행도 안정적인 후속 조작을 확보하지 못했다. 로그는 정상 종료이며 예외는 없지만 종료 원인은 확정하지 못했다. 이를 게임 충돌로 단정하지 않는다.
 - 검증 판정: Unity 62/62, Windows 빌드, 엔진 초기화, 초기 화면 표시 통과. 실제 조준·웨이브 진행·결과·재시작을 포함한 대화형 종단 간 검증은 부분 검증이다. 단위 테스트 통과와 초기 화면 확인을 전체 플레이 완료로 보고하지 않는다.
 - 사용자 확인 한 단계: `D:/CodexOutputs/SquadVsMonster/SquadVsMonster.exe`를 열어 상단 네 편성 라벨과 다음 압박 안내가 보이는지 확인한다. `_Data`와 엔진 DLL은 같은 폴더에 유지한다.
+
+
+## 2026-11-07 · 전체 게임 실제 화면 UI 재점검
+
+현재 1.11.0 작업 소스의 CampaignWidgets에 기존 SF 금속 버튼 원화를 연결했다. 탐색은 무프레임+청록 선택선, 출격/확정은 금색, 자원 소비는 보라색, 초기화 확인은 적색, 보조 이동은 어두운 금속으로 구분한다. 대원 선택 타일과 선택 상태는 유지한다. 기존 button_frame_atlas_v1.png를 Resources/UI/Campaign/button-frame-atlas.png로 재사용하며 NPOT 리사이즈를 끄고 정확한 픽셀 좌표로 잘라 오른쪽 프레임이 사라지는 문제를 방지했다. 가격·저장·캐릭터·스킬 효과·콜백은 변경하지 않았다.
+
+NIKKE 공식 App Store 실제 전투 스크린샷: https://apps.apple.com/us/app/goddess-of-victory-nikke/id1585915174 . 채택: 캐릭터/전장 중심과 주요 행동의 분리. 회피: 타 게임 캐릭터·로고·세계관 복제 및 모든 버튼에 동일 강조. 차별: 이 프로젝트의 기존 SF 아틀라스와 분대 전술 메뉴 구조 유지.
+
+Unity2022.3.62f3 D3D11: 메뉴/도달 가능 행동 및 개인 스킬 선택·일시정지·재시도 회귀 테스트 2/2 통과. 8개 메뉴와 개인 스킬 HUD/선택창을 1280×720,1920×1080,1600×1000 실제 엔진 렌더로 확인했다. 증거: work/ui-svg-recheck/root/12-ui-final-reviewed.xml,12-final-reviewed/. 이 UI 수정 후의 최종 배포 EXE는 갱신하지 않았다. 이전 별도 작업의 229개 테스트를 이번 변경의 전체 재실행으로 계산하지 않는다.
+
+## 2026-11-18 부위 파괴와 공격 패턴
+
+머리가 파괴되면 분노 중에도 정기 충격파를 멈춘다. 몸통 파괴로 코어 공개, 팔·다리의 기존 방해 효과 및 분노의 접근·일반 공격은 기존 규칙을 적용한다. 전투 안내가 충격파 중지와 다음 부위 목표를 알려준다. Unity EditMode 187개 통과.
+
+
+## 2026-12-02 / v1.14.2 preview · 관측 가능한 결과와 다음 시도
+
+- 목적: 결과만 보고 약점 조준·역할을 바꾸려는 플레이어에게 확인된 종료 상태와 다음 시도의 가설을 구분해 보여준다. 기존 페르소나는 설계 가설이며 실제 참여자 조사 결과가 아니다.
+- 결과는 종료 시 보스 HP%, 방벽 HP%, 전투불능 수와 재장전 중인 수를 표시한다. 이 값은 GameManager가 기존 이벤트로 받은 스냅샷이다. 누적 약점 명중·피해·재장전 공백이나 실패의 선후 관계를 측정했다고 주장하지 않는다.
+- 정상 승리는 작전 완료, 생존 위험이 남은 승리는 생존 주의로 표시한다. 목표 방어/부위 작전 승리에서 보스가 남았어도 격파했다고 쓰지 않는다. 벽 HP가 0일 때만 방벽 파괴로 표시하며, 서 있는 낮은 벽 HP/다수 전투불능은 생존 위험으로 구분한다.
+- 높은 보스 HP가 남은 패배는 보스 체력 잔존, 낮은 보스 HP의 일반 패배는 작전 미완료로 표시한다. 종료 순간 여러 명이 재장전 중이라는 사실로 누적 화력 부족을 단정하지 않는다. 다음 시도는 코어가 노출되면/재장전이 겹친다면 같은 조건부 실험이다.
+- 구현 범위: CombatAdvisorLogic 결과 함수와 ResultUI의 기록 없음 fallback, 관련 회귀 및 명시적 private QA. 대규모 전투 계측·밸런스·조준 보정·저장 구조·콜라이더·아트/오디오는 변경하지 않는다. 기존 Dec1 자연 HEAD 조준 QA를 보존한다.
+- 검증 상태: 기존 실제 함수 대상 RED 7개 확인(24 중 17통과/7실패). 수정 후 전체 테스트/빌드/전체 payload/최종 런타임은 진행 중이며 아래 검증 보충 전 완료로 해석하지 않는다. 새 결과 시나리오에서 HP/종료 이벤트를 제어하면 deterministic fixture로 명시하고 자연 플레이와 구분한다.
+- 자원 변경 없음: 새 이미지·폰트·오디오·외부 자산을 만들거나 추가하지 않았다. RESOURCE_INVENTORY와 기존 게임 레퍼런스를 유지한다.
+
+
+## 2026-12-02 / v1.14.2 preview · 중복 원본의 참조 정합성
+
+- 사용자 정정: 다른 채팅에서 중복 파일만 정리 중이며, 살아 있는 같은 원본 하나를 찾아 적용 경로를 연결한다. 최초 파일 누락의 삭제 주체 추정 대신 이 최신 지시로 복구 범위를 확정했다.
+- 기존 배경과 SHA가 같은 프로젝트 내 Resources/UI/Campaign/bg_command.png 하나를 전투 씬·캠페인·Editor 경로가 함께 참조한다. PPU100·중앙 피벗·원래 transform을 보존하며 이미지 파일을 복사하거나 새로 생성하지 않는다.
+- 대원 PNG8개는 generated_images의 정확히 같은 SHA 원본8개를 기존 canonical Assets 경로로 Move-Item했다. 이전 캐시 경로는 남지 않으며, 다른 프로젝트가 캐시 파일명을 소비하지 않는 범위를 먼저 조회했다.
+- London/NewYork/지원분대의 고유 meta3개는 남은 Roster GUID·정확한 서브Sprite ID와 기존 임포트/크롭 규칙으로 재구성했다. 결과는 누락 전 meta SHA와 3개 모두 바이트 단위로 동일하다. GUID·PPU·중앙 피벗·프레임을 임의로 바꾸지 않았다.
+- 실제 엔진 재임포트 후 원래11개 서브Sprite의 이름·rect·GUID·fileID·PPU·피벗과 Roster의 portrait/battle/melee 연결을 추가 회귀로 확인한다. 이 보충 시점은 source 재연결 후 엔진 검사 대기이며 전체 검증 완료 기록은 별도로 보충한다.
+
+
+## 2026-12-02 / v1.14.2 preview · 최종 검증과 로컬 전달
+
+- 직접 검증: EditMode206/206 + 숨김 Direct3D11 PlayMode56/56 + 별도 fresh 지표1/1 = 서로 다른263개 통과. 추가3개 자산 identity 검사는 원래11개 서브Sprite와 Roster 포즈 결합/GUID·fileID/PPU100/중앙피벗·rect를 확인했다. PNG8·고유meta3은 재임포트 후에도 누락 전 SHA와 동일하다. 배경은 같은 PNG의 기존 Resources 자산 하나로 연결했다.
+- 실패와 복구를 구분한다: 최초 전체 Edit203중2개는 중복 정리 뒤 끊긴 Sprite 참조로 실패했다. 사용자 정정에 따라 retained 원본8개 이동/기존배경재연결/meta3동일바이트재구성 후 위206개가 fresh PASS했다. 첫 nographics 전체 Play는 NullGfx의 Camera 렌더 SIGSEGV로 XML 없이 종료했다. 같은 실행을 반복하지 않고 정확한 D3D11 backend로1회 실행해56개 PASS했으며1110회 Win32 샘플 모두 비표시·비전면이었다. 이전 실패로그는 보존했다.
+- 정확히 설치된 Unity2022.3.62f3 공식 전체 Windows 빌드 exit0. 새 stage132 runtime파일을 파일별SHA·manifest로 검증하고, 기존최종1.14.1의전체135파일을 D:/CodexBuilds/tasks/12-persona-20261202/previous-full에 보존한 뒤 디렉터리 rename으로 D:/CodexOutputs/SquadVsMonster를 교체했다. EXE만 바꾸지 않았다. 1.14.2 preview DLL SHA256: de20b41cbfd8c3812ea267d36ced5649b793fd20a2ff1c79566147b51e181694.
+- stage 실제 조작 경로의 선택·pointer press/drag/hold/release→자연 HEAD 투사체 물리피격·부위HP감소1개와, 별도의 clean-win/reload-loss/lowboss-loss/wall-loss 결정적 결과 fixture4개가 통과했다. fixture4는 HP/재장전 스냅샷과 작전 종료를 주입하는 검사로, 전체 자연전투로 부르지 않는다. 실제 GameManager→ResultUI 문구와 다음 조언/보상 비겹침을 확인했다. 공식 최종 경로에서 다시 무음 기동·기본입력·자연 HEAD 피격을 확인했다.
+- 해상도 한계: fixture는1280×720/1920×1080/1600×1000을 요청했지만 nographics의 실제 Screen은 모두1424×714였다. 해당 실제 크기의 텍스트 맞춤/보상 비겹침 PASS이며 세 실제 해상도를 검증했다고 주장하지 않는다. 새 스크린샷/시각 미감 평가, 전체 수동 캠페인, 장기 밸런스, 누적 약점/재장전 인과, 인간 학습/재미 효과는 미검증이다.
+- 기존 정상저장2개 SHA와 동시작업을 보존한다. OS전경 입력·스크린샷 파일·새 엔진설치·commit·push·Drive 쓰기·외부 공개는 하지 않았다. 상세 근거와 실패/복구 기록은 D:/CodexBuilds/tasks/12-persona-20261202 및 root의12-result.md/json을 따른다.
+
+
+## 2026-12-02 / v1.14.2 · 최종 결과 viewport 보충
+
+최종1.14.2 제품 bytes를 바꾸지 않고 task runner에서 nographics 대신 Direct3D11을 사용한 clean-win 결과 fixture를1회 추가 실행했다. 요청/실제 관측이1280×720,1920×1080,1600×1000 각각 일치했고 실제 결과 제목·관측 요약·다음 조언의 preferredHeight와 보상 비겹침이 모두 통과했다. PID54068 exit0,38회 Win32 샘플 전부 비표시·비전면,화면파일0. 따라서 앞의 실제3viewport미확인 한계는 clean-win에 한해 해결됐다. 다른loss3개fixture의이전NullGfx1424×714기록은그범위로유지하며사진/미감·사람학습·전체자연전투검증으로확대하지않는다. 근거 D:/CodexBuilds/tasks/12-persona-20261202/native-final/gpu-clean-win/native-actions.json.
+
+
+## 2026-12-05 부위별 피드백
+
+2026-12-05 v1.14.3 preview 소스 구현: 일반 명중은 기존 작은 스파크를 쓰고, 실제 첫 부위 파괴는 짧은 주황/흰색 26개, 실제 코어 잠금→노출 전이는 청록/파랑 22개 입자로 구분한다. 이미 활성인 첫 상태만으로 전이를 추정하지 않고 반복 HP 알림은 노출 효과를 재실행하지 않는다. 기존 코어 집중 사격 안내를 재사용한다. 파괴 후 누적 피해 브레이크는 별도 기존 규칙을 유지하며 파편을73→30개, 최대 수명 약1.04→0.61초로 줄였다. 부위 셀은 잠금/파괴와 실시간 HP%를 구분하며 기존 실제 셀 글꼴의 한글4자 및 폭 검사를 통과했다. 기존 명중/포탄/총구/사망, 피해 수치·보스 이동·카메라·저장 규칙은 유지한다. 실제 조준 부위와 피격 부위의 불일치는 아래 판정 수정으로 바로잡았다. PlayMode59개 및 별도 계측1개, EditMode222개 통과. 표준1.14.3 최종본은 아래 최종 로컬 반영 검증까지 마쳤다. 사람의 체감·청감·전체 캠페인 검증을 뜻하지 않는다.
+
+### 조준 탄환의 부위 판정 수정 (2026-12-05)
+- 조준할 부위를 고른 탄환은 같은 보스의 다른 부위 충돌체(파괴된 부위 포함)를 통과하고, 고른 부위의 충돌체에 실제로 닿았을 때만 피해를 준다. 이렇게 해서 CHEST를 조준하면 실제로 CHEST에 피해가 들어가고, CHEST를 파괴하면 CORE가 열린다.
+- 피해를 다른 부위로 옮기거나 강제로 맞히지 않는다. 탄퍼짐 때문에 고른 부위를 벗어난 탄은 보스 부위에 피해를 주지 않고 사거리나 수명이 끝나면 사라진다.
+- 조준 부위가 없거나, 알 수 없거나, 아직 비활성(CHEST 파괴 전의 CORE)인 경우에는 처음 닿은 부위에 맞는 기존 판정을 유지한다.
+- 미니언 차단, 지형, 사거리, 피해 수치, 특수 보너스, 로켓 스플래시, 파괴 부위의 70% 피해 규칙은 바뀌지 않는다.
+
+
+## 2026-12-05 최종 로컬 검증
+
+2026-12-05 v1.14.3 preview 최종 로컬 반영 확인: PlayMode63개+별도 계측1개, EditMode222개 통과. 후보와 표준 실행본에서 실제 스쿼드 선택·포인터 누르기/유지/놓기로 전원 CHEST 배정, 실제 탄환 흉부 명중·파괴, 실제 CORE 활성화, 서로 다른 색의 파괴/코어 입자 쌍이 방출되는 경로를 확인했다. 조준 부위 판정은 실제 이동 탄환으로 앞 부위 통과 시 무피해와 선택 부위 도착 후 피해를 검증했고, 무지정·미등록·비활성 타깃 대조군도 통과했다. 에너지100 기존 검사는 우연한 자동 명중에 의존하지 않도록 명시적 명중 입력 수를 보완했으며 실제 충전 규칙은 유지했다. 현재 소스와 빌드 입력 및 표준 전체 런타임 파일을 대조했다. 표준 실행 위치 D:/CodexOutputs/SquadVsMonster/SquadVsMonster.exe; 인접 Data·MonoBleedingEdge·UnityPlayer.dll을 함께 보존해야 한다. 검증은 비가시·무음 자동 실행과 입자 상태 관측 범위이며 사람의 시각적 선호·학습·재미·청감이나 전체 캠페인 밸런스 검증을 뜻하지 않는다.
