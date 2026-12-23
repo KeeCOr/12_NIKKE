@@ -101,6 +101,10 @@ public class CombatSpriteMotionSceneTests {
         Assert.NotNull(minion);
         var minionMotion = minion.GetComponent<CombatSpriteMotion>();
         Assert.NotNull(minionMotion); Assert.NotNull(minionMotion.Visual.sprite);
+        // Spawn locations can be within a structure's attack range; measure travel
+        // from clear ground without changing movement, targeting or damage rules.
+        minion.transform.position = new Vector3(15f, 4f, minion.transform.position.z);
+        yield return null;
         var rootPosition = minion.transform.position;
         var localVisual = minionMotion.Visual.transform.localPosition;
         yield return new WaitForSeconds(0.12f);
